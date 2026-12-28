@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Same homepage, six ages — site eras</title>
+<style>
+  :root{--ink:#111;--paper:#fff;--cobalt:#1d3fbf;--rule:#111;--muted:#555}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--paper);color:var(--ink);
+    font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;line-height:1.45}
+  header,main,footer{max-width:880px;margin:0 auto;padding:0 20px}
+  header{padding-top:36px;border-bottom:3px solid var(--rule);padding-bottom:18px}
+  .kicker{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--cobalt);font-weight:700}
+  h1{font-size:clamp(28px,5vw,44px);line-height:1.05;margin:8px 0 10px;letter-spacing:-.02em}
+  .lede{max-width:62ch;color:#222;margin:0}
+  .lede b{background:#ffe45c;padding:0 3px}
+  nav.switcher{display:flex;flex-wrap:wrap;gap:0;margin:22px 0 0;border:2px solid var(--rule)}
+  nav.switcher button{flex:1 1 30%;appearance:none;background:#fff;border:0;border-right:1px solid #ccc;
+    border-bottom:1px solid #ccc;padding:10px 8px;font:inherit;font-size:13px;font-weight:600;cursor:pointer;text-align:left;min-height:48px}
+  nav.switcher button small{display:block;font-weight:400;color:var(--muted)}
+  nav.switcher button[aria-pressed="true"]{background:var(--ink);color:#fff}
+  nav.switcher button[aria-pressed="true"] small{color:#ddd}
+  nav.switcher button:focus-visible,.stage a:focus-visible{outline:3px solid var(--cobalt);outline-offset:2px}
+  .caption{border-left:4px solid var(--cobalt);padding:4px 0 4px 14px;margin:20px 0}
+  .caption h2{margin:0 0 4px;font-size:20px}
+  .caption p{margin:3px 0;max-width:68ch}
+  .caption .tell{color:var(--cobalt);font-weight:600}
+  .stage{margin:0 0 28px}
+  footer{border-top:1px solid #ccc;padding:16px 20px 40px;color:var(--muted);font-size:14px}
+
+  /* shared homepage skeleton */
+  .site{padding:28px}
+  .site .name{font-size:15px;font-weight:700;letter-spacing:.01em}
+  .site .eyebrow{font-size:12px;letter-spacing:.1em;text-transform:uppercase;margin-top:34px}
+  .site h3{font-size:clamp(34px,6vw,54px);line-height:1.04;letter-spacing:-.03em;margin:10px 0 0;max-width:14ch}
+  .site .intro{font-size:17px;line-height:1.6;max-width:62ch;margin:18px 0 0}
+  .site .ctas{display:flex;flex-wrap:wrap;gap:10px;margin-top:24px}
+  .site .ctas a{font-weight:600;text-decoration:none;padding:11px 18px;display:inline-block}
+  .site .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:36px}
+  .site .stat b{display:block;font-size:27px;line-height:1.1;letter-spacing:-.02em}
+  .site .stat span{display:block;font-size:13px;line-height:1.45;margin-top:6px}
+  .site .projects{margin-top:38px}
+  .site .projects>h4{font-size:13px;letter-spacing:.12em;text-transform:uppercase;margin:0 0 14px}
+  .site .cards{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+  .site .card{padding:18px}
+  .site .card h5{font-size:17px;line-height:1.3;margin:0}
+  .site .card p{font-size:14px;line-height:1.55;margin:8px 0 0}
+  @media(max-width:700px){
+    .site{padding:20px}.site .stats{grid-template-columns:1fr 1fr}
+    .site .cards{grid-template-columns:1fr}
+    nav.switcher button{flex:1 1 45%}
+  }
+
+  /* 1 skeuomorphic ~2011 */
+  .era-skeuo{background:linear-gradient(#7a5a3a,#5d422a);border-radius:14px;
+    box-shadow:inset 0 1px 0 #a67c52,0 10px 24px rgba(0,0,0,.35);
+    color:#2b1d10;font-family:Georgia,"Times New Roman",serif;padding:14px}
+  .era-skeuo .site{background:linear-gradient(#fdf6e3,#f3e5c3);border-radius:8px;
+    box-shadow:inset 0 0 40px rgba(160,120,60,.35),0 2px 6px rgba(0,0,0,.4)}
+  .era-skeuo .name{display:inline-block;background:linear-gradient(#e8d9ae,#c9ab72);
+    border:1px solid #8a6d3b;border-radius:6px;padding:7px 14px;
+    box-shadow:inset 0 1px 0 #fff8e6,0 1px 3px rgba(0,0,0,.35);text-shadow:0 1px 0 #fff3d6}
+  .era-skeuo .eyebrow{color:#7a5a2a;font-style:italic;text-transform:none;letter-spacing:.02em;font-size:14px}
+  .era-skeuo h3{text-shadow:0 1px 0 #fff;font-weight:700}
+  .era-skeuo .ctas a{border-radius:20px;border:1px solid #6b4e26;color:#fff;
+    text-shadow:0 -1px 0 rgba(0,0,0,.4);background:linear-gradient(#9ccb6b,#5d8a35 50%,#4e7729);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.65),0 2px 5px rgba(0,0,0,.35)}
+  .era-skeuo .ctas a.secondary{background:linear-gradient(#c3ced6,#7d8b94 50%,#67757f)}
+  .era-skeuo .stat,.era-skeuo .card{background:linear-gradient(#fffdf4,#efe0bb);
+    border:1px solid #c9ab72;border-radius:8px;padding:14px;
+    box-shadow:inset 0 1px 0 #fff,0 1px 3px rgba(0,0,0,.25)}
+  .era-skeuo .projects>h4{color:#7a5a2a}
+
+  /* 2 flat / Material ~2015 */
+  .era-flat{background:#eceff1;color:#263238;font-family:Roboto,"Helvetica Neue",Arial,sans-serif;border-radius:2px;overflow:hidden}
+  .era-flat .site{padding:0 0 28px}
+  .era-flat .appbar{background:#00897b;color:#fff;padding:16px 28px;box-shadow:0 2px 4px rgba(0,0,0,.3);
+    display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+  .era-flat .appbar .name{font-weight:500;font-size:20px}
+  .era-flat .appbar .eyebrow{margin:4px 0 0;color:#b2dfdb}
+  .era-flat .pad{padding:6px 28px 0}
+  .era-flat h3{font-weight:400;letter-spacing:-.01em}
+  .era-flat .intro{color:#546e7a}
+  .era-flat .ctas a{border-radius:2px;text-transform:uppercase;font-size:13px;letter-spacing:.06em;
+    background:#00897b;color:#fff;box-shadow:0 2px 5px rgba(0,0,0,.3)}
+  .era-flat .ctas a.secondary{background:#fff;color:#00897b}
+  .era-flat .stat,.era-flat .card{background:#fff;border-radius:2px;
+    box-shadow:0 1px 3px rgba(0,0,0,.24),0 4px 8px rgba(0,0,0,.12);padding:16px}
+  .era-flat .stat b{color:#00897b;font-weight:500}
+  .era-flat .stat span,.era-flat .card p{color:#607d8b}
+  .era-flat .projects>h4{color:#00897b}
+  @media(max-width:700px){.era-flat .appbar,.era-flat .pad{padding-left:20px;padding-right:20px}}
+
+  /* 3 SaaS dark ~2021 Linear look */
+  .era-saas{background:#08090a;color:#e6e6e6;border:1px solid #26282b;border-radius:16px;
+    position:relative;overflow:hidden;font-family:Inter,"Helvetica Neue",Arial,sans-serif}
+  .era-saas::before{content:"";position:absolute;inset:-40% -20% auto;height:60%;
+    background:radial-gradient(closest-side,rgba(94,106,210,.45),transparent);pointer-events:none}
+  .era-saas .site{position:relative}
+  .era-saas .name{color:#fff}
+  .era-saas .eyebrow{color:#8a8f98}
+  .era-saas h3{background:linear-gradient(#fff,#9a9da3);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .era-saas .intro{color:#9a9da3}
+  .era-saas .ctas a{border-radius:8px;border:1px solid rgba(255,255,255,.16);background:#5e6ad2;color:#fff}
+  .era-saas .ctas a.secondary{background:rgba(255,255,255,.04);color:#e6e6e6}
+  .era-saas .stat,.era-saas .card{background:rgba(255,255,255,.04);
+    border:1px solid rgba(255,255,255,.09);border-radius:12px;padding:16px}
+  .era-saas .stat span,.era-saas .card p{color:#8a8f98}
+  .era-saas .projects>h4{color:#8a8f98}
+
+  /* 4 undirected AI default (deliberate) */
+  .era-ai{background:linear-gradient(135deg,#4f46e5,#9333ea 55%,#ec4899);color:#1f2430;
+    border-radius:24px;font-family:Inter,"Helvetica Neue",Arial,sans-serif;padding:10px}
+  .era-ai .site{background:rgba(255,255,255,.95);border-radius:20px;text-align:center}
+  .era-ai .name{color:#4f46e5}
+  .era-ai .pill{display:inline-block;background:#eef2ff;color:#4f46e5;border-radius:999px;
+    padding:5px 14px;font-size:12px;font-weight:700;margin-top:26px}
+  .era-ai .eyebrow{margin-top:14px;color:#6b7280}
+  .era-ai h3{margin-left:auto;margin-right:auto}
+  .era-ai h3 .grad{background:linear-gradient(90deg,#6366f1,#ec4899);
+    -webkit-background-clip:text;background-clip:text;color:transparent}
+  .era-ai .vacuous{font-size:19px;font-weight:600;color:#7c3aed;margin:14px 0 0}
+  .era-ai .intro{margin-left:auto;margin-right:auto;color:#4b5563}
+  .era-ai .ctas{justify-content:center}
+  .era-ai .ctas a{border-radius:999px;color:#fff;background:linear-gradient(90deg,#6366f1,#a855f7);
+    box-shadow:0 8px 20px rgba(124,58,237,.35)}
+  .era-ai .ctas a.secondary{background:#fff;color:#4f46e5;border:1px solid #c7d2fe;box-shadow:none}
+  .era-ai .stat,.era-ai .card{background:#fff;border:1px solid #e5e7eb;border-radius:16px;
+    padding:18px;box-shadow:0 8px 24px rgba(99,102,241,.15)}
+  .era-ai .ico{display:inline-block;background:#eef2ff;border-radius:10px;padding:6px 10px;margin-bottom:10px;font-size:18px}
+  .era-ai .stat span,.era-ai .card p{color:#6b7280}
+  .era-ai .projects>h4{color:#7c3aed}
+
+  /* 5 over-correction ~2026 cream/serif/terracotta */
+  .era-cream{background:#fbf9f5;color:#33302a;border:1px solid #e7ded2;border-radius:6px;
+    font-family:Georgia,"Times New Roman",serif}
+  .era-cream .name{font-weight:400;font-style:italic}
+  .era-cream .eyebrow{font-family:ui-monospace,Menlo,monospace;font-size:11px;
+    letter-spacing:.18em;text-transform:uppercase;color:#b0552f}
+  .era-cream h3{font-weight:400;letter-spacing:-.01em}
+  .era-cream h3 em{color:#b0552f}
+  .era-cream .intro{color:#6b665c}
+  .era-cream .ctas a{border-radius:999px;border:1px solid #b0552f;background:#b0552f;color:#fbf9f5}
+  .era-cream .ctas a.secondary{background:transparent;color:#b0552f}
+  .era-cream .stat{border-top:1px solid #e7ded2;padding-top:12px}
+  .era-cream .stat b{font-weight:400}
+  .era-cream .stat span,.era-cream .card p{color:#6b665c}
+  .era-cream .card{border:1px solid #e7ded2;border-radius:6px;background:#fffdf9}
+  .era-cream .projects>h4{font-family:ui-monospace,Menlo,monospace;color:#b0552f;font-size:11px;letter-spacing:.18em}
+
+  /* 6 directed — his current site style: paper/ink, blue, briefing cards, uppercase labels */
+  .era-directed{background:#f7f7f5;color:#101418;border:1px solid #dededa;border-radius:4px;
+    font-family:Geist,Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
+  .era-directed .topbar{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;
+    border-bottom:2px solid #101418;padding-bottom:14px}
+  .era-directed .name{font-weight:600;letter-spacing:-.01em}
+  .era-directed .topbar .label{font-family:ui-monospace,Menlo,monospace;font-size:11px;
+    letter-spacing:.1em;text-transform:uppercase;color:#2447F9;font-weight:700}
+  .era-directed .eyebrow{font-family:ui-monospace,Menlo,monospace;font-size:12px;
+    letter-spacing:.08em;text-transform:uppercase;color:#2447F9;font-weight:700}
+  .era-directed h3{font-weight:600}
+  .era-directed .intro{color:#4a5560}
+  .era-directed .ctas a{border-radius:4px;background:#2447F9;color:#fff}
+  .era-directed .ctas a.secondary{background:#fff;color:#101418;border:1px solid #101418}
+  .era-directed .stats{border-top:2px solid #101418;padding-top:20px}
+  .era-directed .stat span{color:#4a5560}
+  .era-directed .projects>h4{font-family:ui-monospace,Menlo,monospace;font-size:12px;
+    letter-spacing:.08em;text-transform:uppercase;color:#4a5560}
+  .era-directed .card{background:#fff;border:1px solid #dededa;border-left:4px solid #2447F9;border-radius:4px}
+  .era-directed .card .label{font-family:ui-monospace,Menlo,monospace;font-size:11px;
+    letter-spacing:.1em;text-transform:uppercase;color:#2447F9;font-weight:700;margin-bottom:8px}
+  .era-directed .card p{color:#4a5560}
+  @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <div class="kicker">Example 4 · Site eras</div>
+  <h1>Same homepage, six ages.</h1>
+  <p class="lede">One real homepage — hero, stats and projects, word for word —
+  rendered in the design language of six eras. The content never changes.
+  <b>Only the decisions do.</b> Era 4 adds the vacuous copy an undirected
+  model reaches for; the stats and projects stay identical, so the
+  comparison stays honest.</p>
+  <nav class="switcher" id="switcher" aria-label="Design era"></nav>
+</header>
+<main>
+  <section class="caption" id="caption" aria-live="polite"></section>
+  <section class="stage" id="stage"></section>
+</main>
+<footer>
+  Locked content from the public homepage; statement and rules in
+  SAMPLE-STATEMENT.md in this folder. Era 4 is deliberately the undirected
+  default; every other era is a choice someone made.
+</footer>
+<script>
+"use strict";
+const DATA = {
+  name:"Pranay Narain Agrawal",
+  eyebrow:"Payments & commerce · Product leadership",
+  headline:"Builder, experimenter, product leader.",
+  intro:"AI-first, hands-on product leader with 12+ years building & scaling products — reimagining traditional PM workflows, experimenting day to day, then sharing and training other PMs on what works. Based in the Bay Area.",
+  stats:[
+    ["100k+","active monthly businesses in the portfolio I lead"],
+    ["$3B+","GMV/yr through my products"],
+    ["10+","projects driven end to end with agents (Mar–Dec 2026)"],
+    ["20+","PMs using tools I built and shared (my estimate)"]
+  ],
+  projects:[
+    ["Modern Dashboard & Briefing Concepts","a dashboard that briefs you instead of reporting at you. Public demo, MIT."],
+    ["context-wiki","agents forget; this wiki makes them remember, with sources. Open source."],
+    ["AI PM Factory","a team of specialized agent personas, human review of what ships. Open source."]
+  ],
+  ctas:["See the work","Read the writing"]
+};
+const ERAS = [
+ {id:"skeuo",label:"Texture",years:"~2011 · skeuomorphic",
+  title:"Texture taught people touch.",
+  opt:"Optimised for: learnability. Leather, paper and gloss told new touchscreen users what a page was and what could be pressed.",
+  cost:"Costs: a personal homepage dressed as a desk accessory. The warmth is real; so is the costume — the stats read like brass plaques, not evidence.",
+  tell:"Tell to notice: every surface imitates a material, including ones that never existed."},
+ {id:"flat",label:"Flat system",years:"~2015 · Material",
+  title:"Flat became a system.",
+  opt:"Optimised for: consistency at scale. One app bar, one card elevation, one button physics every team could share.",
+  cost:"Costs: distinctiveness. This could be any product manager's page inside any company's app — the system is legible, the person is interchangeable.",
+  tell:"Tell to notice: the teal app bar and floating cards could belong to any company on earth."},
+ {id:"saas",label:"SaaS dark",years:"~2021 · Linear look",
+  title:"Precision, copied.",
+  opt:"Optimised for: signalling engineering quality — near-black, hairline borders, one neutral grotesque, a glow, bento tiles.",
+  cost:"Costs: it stopped signalling any particular person. By 2022 it signalled 'startup'. A career's worth of proof, dressed as a landing page for a dev tool.",
+  tell:"Tell to notice: gradient headline text and glass tiles doing no informational work."},
+ {id:"ai",label:"AI default",years:"undirected · deliberate",
+  title:"Nobody decided anything.",
+  opt:"Optimised for: the average of everything the model has seen. Inter, indigo-to-pink gradient, sparkles, emoji tiles, centred hero, three identical cards.",
+  cost:"Costs: trust. Real, scoped numbers sit inside invented-feeling chrome, so the numbers start to feel invented too — and the copy promises a 'journey' instead of saying anything.",
+  tell:"Tell to notice: ✨, the pill badge marking nothing, and 'Supercharge your product journey' where a claim should be."},
+ {id:"cream",label:"Over-correction",years:"~2026 · cream/serif",
+  title:"Fleeing purple, landing in cream.",
+  opt:"Optimised for: not looking like era 4. Warm paper, editorial serif, terracotta, monospace captions.",
+  cost:"Costs: it's already a template — the current default for people fleeing the last default. Calm type also softens numbers that should land as proof.",
+  tell:"Tell to notice: the italic serif accent word and mono eyebrow — this year's sparkle."},
+ {id:"directed",label:"Directed",years:"decisions made",
+  title:"Decisions, on purpose.",
+  opt:"Optimised for: a reader deciding whether this person is credible. Paper and ink, one blue accent with a job, uppercase labels that name each section, briefing cards, scoped stats with their qualifiers kept.",
+  cost:"Costs: someone had to decide — type, colour roles, what to leave out (no phone, no job title, no company) — and write it down so tools and teammates repeat it.",
+  tell:"Tell to notice: every flourish passes the motivated-move test, or it isn't there."}
+];
+let era = "directed";
+const switcher = document.getElementById("switcher");
+ERAS.forEach((e,i)=>{
+  const b=document.createElement("button");
+  b.type="button"; b.dataset.era=e.id;
+  b.innerHTML = e.label + "<small>"+e.years+"</small>";
+  b.setAttribute("aria-pressed", e.id===era ? "true":"false");
+  b.addEventListener("click",()=>setEra(e.id));
+  b.addEventListener("keydown",ev=>{
+    if(ev.key==="ArrowRight"||ev.key==="ArrowLeft"){
+      ev.preventDefault();
+      const n=(i+(ev.key==="ArrowRight"?1:ERAS.length-1))%ERAS.length;
+      setEra(ERAS[n].id); switcher.children[n].focus();
+    }});
+  switcher.appendChild(b);
+});
+function setEra(id){ era=id;
+  [...switcher.children].forEach(b=>b.setAttribute("aria-pressed", b.dataset.era===id?"true":"false"));
+  render();
+}
+function esc(s){return s.replace(/&/g,"&amp;").replace(/</g,"&lt;");}
+function siteHTML(){
+  const ai=era==="ai", cream=era==="cream", flat=era==="flat", dir=era==="directed";
+  const headline = ai
+    ? 'Builder, experimenter, <span class="grad">product leader.</span>'
+    : cream
+    ? 'Builder, experimenter, <em>product leader.</em>'
+    : esc(DATA.headline);
+  const head = flat
+    ? `<div class="appbar"><div class="name">${esc(DATA.name)}</div><div class="eyebrow">${esc(DATA.eyebrow)}</div></div><div class="pad">`
+    : dir
+    ? `<div class="topbar"><div class="name">${esc(DATA.name)}</div><div class="label">Homepage · hero + proof + work</div></div>`
+      + `<div class="eyebrow">${esc(DATA.eyebrow)}</div>`
+    : ai
+    ? `<div class="name">${esc(DATA.name)}</div><span class="pill">✨ AI-Powered Product Leadership</span>`
+      + `<div class="eyebrow">${esc(DATA.eyebrow)}</div>`
+    : `<div class="name">${esc(DATA.name)}</div><div class="eyebrow">${esc(DATA.eyebrow)}</div>`;
+  const vacuous = ai ? `<p class="vacuous">Supercharge your product journey ✨</p>` : "";
+  const ico = ai ? ["🚀","💰","🤖","👥"] : ["","","",""];
+  const stats = `<div class="stats">${DATA.stats.map((s,i)=>
+    `<div class="stat">${ico[i]?`<span class="ico" aria-hidden="true">${ico[i]}</span>`:""}<b>${esc(s[0])}</b><span>${esc(s[1])}</span></div>`).join("")}</div>`;
+  const pico = ai ? ["📊","🧠","🏭"] : ["","",""];
+  const projects = `<div class="projects"><h4>${ai?"✨ Featured Projects":"Selected projects"}</h4><div class="cards">`
+    + DATA.projects.map((p,i)=>
+      `<article class="card">${pico[i]?`<span class="ico" aria-hidden="true">${pico[i]}</span>`:""}`
+      + `${dir?`<div class="label">Project ${i+1} of 3</div>`:""}`
+      + `<h5>${esc(p[0])}</h5><p>${esc(p[1])}</p></article>`).join("")
+    + `</div></div>`;
+  const ctas = `<div class="ctas"><a href="#" onclick="return false">${esc(DATA.ctas[0])}${ai?" 🚀":""}</a>`
+    + `<a class="secondary" href="#" onclick="return false">${esc(DATA.ctas[1])}</a></div>`;
+  const close = flat ? "</div>" : "";
+  return `<div class="site">${head}<h3>${headline}</h3>${vacuous}`
+    + `<p class="intro">${esc(DATA.intro)}</p>${ctas}${stats}${projects}${close}</div>`;
+}
+function render(){
+  const e = ERAS.find(x=>x.id===era);
+  document.getElementById("caption").innerHTML =
+    `<h2>${e.title}</h2><p>${e.opt}</p><p>${e.cost}</p><p class="tell">${e.tell}</p>`;
+  document.getElementById("stage").innerHTML = `<div class="era-${era}">${siteHTML()}</div>`;
+}
+render();
+</script>
+</body>
+</html>

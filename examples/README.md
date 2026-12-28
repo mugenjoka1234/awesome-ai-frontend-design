@@ -1,10 +1,11 @@
 # Examples
 
-Four locked samples, built several ways, so the comparison is about the
-approach rather than the content. Why four, and what other front-end types
+Five locked samples, built several ways, so the comparison is about the
+approach rather than the content. Why these, and what other front-end types
 exist: [docs/sample-types.md](../docs/sample-types.md). In short: dashboard
 tests decide, AI chat tests delegate/approve, product story tests desire,
-mobile app tests habit/identity. One sample alone over-claims.
+mobile app tests habit/identity, personal site tests identity/credibility.
+One sample alone over-claims.
 
 **Example 0 — [Era gallery](era-gallery/).** The locked
 [sample statement](era-gallery/SAMPLE-STATEMENT.md) — a small-business
@@ -26,6 +27,13 @@ Same statement, different surface — so surface is the only variable.
 **Example 3 — [Mobile app](mobile-app/).** Fictional photo app Framely:
 six locked posts, stories, like/save/create/profile tasks, six era
 treatments inside a phone frame.
+
+**Example 4 — [Site eras](site-eras/).** The locked
+[sample statement](site-eras/SAMPLE-STATEMENT.md) — a real personal
+homepage: hero, four scoped stats, three projects — rendered in the same
+six eras. The only sample with real content, and the one where a converged
+template does the most damage: the thing being sold is a specific person's
+credibility. Screenshots in [site-eras/screenshots/](site-eras/screenshots/).
 
 **Axis B — [Control models](control-models/).** The Devon statement in the
 directed skin through three control models — controlled components,
