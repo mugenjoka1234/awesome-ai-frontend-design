@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Same morning, six chats — AI chat</title>
+<style>
+  :root{--ink:#111;--paper:#fff;--cobalt:#1d3fbf;--rule:#111;--muted:#555}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--paper);color:var(--ink);
+    font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;line-height:1.45}
+  header,main,footer{max-width:880px;margin:0 auto;padding:0 20px}
+  header{padding-top:36px;border-bottom:3px solid var(--rule);padding-bottom:18px}
+  .kicker{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--cobalt);font-weight:700}
+  h1{font-size:clamp(28px,5vw,44px);line-height:1.05;margin:8px 0 10px;letter-spacing:-.02em}
+  .lede{max-width:62ch;color:#222;margin:0}
+  .lede b{background:#ffe45c;padding:0 3px}
+  nav.switcher{display:flex;flex-wrap:wrap;gap:0;margin:22px 0 0;border:2px solid var(--rule)}
+  nav.switcher button{flex:1 1 30%;appearance:none;background:#fff;border:0;border-right:1px solid #ccc;
+    border-bottom:1px solid #ccc;padding:10px 8px;font:inherit;font-size:13px;font-weight:600;cursor:pointer;text-align:left}
+  nav.switcher button small{display:block;font-weight:400;color:var(--muted)}
+  nav.switcher button[aria-pressed="true"]{background:var(--ink);color:#fff}
+  nav.switcher button[aria-pressed="true"] small{color:#ddd}
+  nav.switcher button:focus-visible,.stage button:focus-visible,.stage input:focus-visible{outline:3px solid var(--cobalt);outline-offset:2px}
+  .caption{border-left:4px solid var(--cobalt);padding:4px 0 4px 14px;margin:20px 0}
+  .caption h2{margin:0 0 4px;font-size:20px}
+  .caption p{margin:3px 0;max-width:68ch}
+  .caption .tell{color:var(--cobalt);font-weight:600}
+  .stage{margin:0 0 28px}
+  footer{border-top:1px solid #ccc;padding:16px 20px 40px;color:var(--muted);font-size:14px}
+
+  /* shared chat skeleton */
+  .chat{overflow:hidden}
+  .thread{display:flex;flex-direction:column;gap:12px;padding:20px}
+  .row{display:flex}
+  .row.user{justify-content:flex-end}
+  .bubble{max-width:86%;padding:12px 16px}
+  .bubble p{margin:0 0 8px}.bubble p:last-child{margin-bottom:0}
+  .who{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;margin-bottom:4px}
+  .stamp{font-size:12px;opacity:.75;margin-top:6px}
+  .decision{margin-top:12px}
+  .decision .q{font-weight:700;margin:0 0 4px}
+  .decision .hint{margin:0 0 10px;font-size:14px}
+  .actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+  .actions button{font:inherit;font-weight:600;padding:11px 18px;min-height:44px;cursor:pointer}
+  .state-banner{margin-top:12px;padding:12px 14px;font-weight:600}
+  .state-banner p{margin:0 0 10px}
+  .composer{display:flex;gap:10px;align-items:center;padding:14px 20px}
+  .composer input{flex:1;min-width:0;font:inherit;padding:11px 14px;min-height:44px}
+  .composer button{font:inherit;font-weight:700;padding:11px 20px;min-height:44px;cursor:pointer;flex:none}
+  .prov{font-size:13px}
+  @media (max-width:560px){.bubble{max-width:94%}.thread{padding:16px 14px}
+    .composer{padding:12px 14px}.actions button{flex:1 1 auto}}
+
+  /* 1 skeuomorphic messenger ~2011 */
+  .era-skeuo{background:linear-gradient(#7a5a38,#4e3822);border-radius:14px;color:#2b1d10;
+    font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;
+    box-shadow:inset 0 1px 0 #a67c52,0 10px 24px rgba(0,0,0,.35)}
+  .era-skeuo .chatbar{margin:12px 12px 0;padding:12px 16px;border-radius:8px;color:#fdf6e3;
+    background:linear-gradient(#8a6a42,#5d4226);border:1px dashed rgba(253,246,227,.55);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.35);display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px}
+  .era-skeuo .chatbar b{font-family:Georgia,serif;font-size:18px;text-shadow:0 -1px 0 rgba(0,0,0,.5)}
+  .era-skeuo .thread{margin:12px;border-radius:8px;
+    background:repeating-linear-gradient(0deg,#e8e2d4 0 2px,#ddd5c2 2px 4px),
+               repeating-linear-gradient(90deg,#e8e2d4 0 2px,#ddd5c2 2px 4px);
+    box-shadow:inset 0 0 30px rgba(120,90,40,.35)}
+  .era-skeuo .bubble{border-radius:18px;box-shadow:inset 0 1px 0 rgba(255,255,255,.8),0 2px 4px rgba(0,0,0,.3)}
+  .era-skeuo .row.user .bubble{color:#fff;text-shadow:0 -1px 0 rgba(0,0,0,.35);
+    background:linear-gradient(#9ed06a,#5d8a35 55%,#4c7429);border:1px solid #3f6122;border-bottom-right-radius:4px}
+  .era-skeuo .row.asst .bubble{background:linear-gradient(#ffffff,#d9dde2);border:1px solid #a9b0b8;border-bottom-left-radius:4px}
+  .era-skeuo .decision,.era-skeuo .state-banner{background:linear-gradient(#fdf6e3,#f3e5c3);
+    border:1px solid #c9ab72;border-radius:12px;padding:14px;box-shadow:inset 0 1px 0 #fff}
+  .era-skeuo .actions button,.era-skeuo .composer button{border-radius:22px;border:1px solid #3f6122;color:#fff;
+    text-shadow:0 -1px 0 rgba(0,0,0,.4);background:linear-gradient(#8fbf5a,#4c7429);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 2px 4px rgba(0,0,0,.35)}
+  .era-skeuo .actions button.secondary{background:linear-gradient(#b9c4cc,#6e7d87);border-color:#55636c}
+  .era-skeuo .composer{margin:0 12px 12px;border-radius:8px;background:linear-gradient(#6d5136,#4e3822)}
+  .era-skeuo .composer input{border-radius:22px;border:1px solid #3a2a18;
+    box-shadow:inset 0 2px 5px rgba(0,0,0,.35)}
+
+  /* 2 flat / Material chat ~2015 */
+  .era-flat{background:#eceff1;color:#263238;font-family:Roboto,"Helvetica Neue",Arial,sans-serif}
+  .era-flat .appbar{background:#00695c;color:#fff;padding:16px 20px;box-shadow:0 2px 4px rgba(0,0,0,.3);
+    display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}
+  .era-flat .appbar b{font-size:20px;font-weight:500}
+  .era-flat .bubble{border-radius:2px;box-shadow:0 1px 3px rgba(0,0,0,.24)}
+  .era-flat .row.asst .bubble{background:#fff}
+  .era-flat .row.user .bubble{background:#b2dfdb}
+  .era-flat .facts{margin:0;padding-left:20px}
+  .era-flat .decision,.era-flat .state-banner{background:#fff;border-radius:2px;
+    box-shadow:0 1px 3px rgba(0,0,0,.24);padding:16px}
+  .era-flat .actions button{border:0;border-radius:2px;text-transform:uppercase;font-size:13px;
+    letter-spacing:.06em;background:#00695c;color:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3)}
+  .era-flat .actions button.secondary{background:#fff;color:#00695c}
+  .era-flat .composer{background:#fff;box-shadow:0 -1px 3px rgba(0,0,0,.18)}
+  .era-flat .composer input{border:0;border-bottom:2px solid #00695c;border-radius:0}
+  .era-flat .composer button{width:52px;height:52px;border-radius:50%;border:0;padding:0;
+    background:#00695c;color:#fff;font-size:20px;box-shadow:0 3px 6px rgba(0,0,0,.35)}
+
+  /* 3 SaaS / Linear-style command + panel ~2021 */
+  .era-saas{background:#08090a;color:#e6e6e6;border:1px solid #26282b;border-radius:16px;
+    font-family:Inter,"Helvetica Neue",Arial,sans-serif;font-size:14px}
+  .era-saas .saas-wrap{display:grid;grid-template-columns:190px 1fr}
+  .era-saas .sidebar{border-right:1px solid #26282b;padding:16px 12px}
+  .era-saas .sidebar .side-h{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:#8a8f98;margin:0 6px 10px}
+  .era-saas .sidebar ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2px}
+  .era-saas .sidebar li{padding:7px 10px;border-radius:6px;color:#b8bcc4}
+  .era-saas .sidebar li[aria-current="true"]{background:rgba(94,106,210,.22);color:#fff}
+  .era-saas .cmdbar{margin:16px 16px 0;width:calc(100% - 32px);text-align:left;font:inherit;color:#8a8f98;
+    background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);border-radius:8px;
+    padding:10px 14px;min-height:44px;cursor:pointer}
+  .era-saas .cmdbar kbd{font-family:ui-monospace,Menlo,monospace;color:#e6e6e6;
+    border:1px solid rgba(255,255,255,.25);border-bottom-width:2px;border-radius:4px;padding:0 5px}
+  .era-saas .thread{padding:16px}
+  .era-saas .bubble{border-radius:10px;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.04)}
+  .era-saas .row.user .bubble{background:rgba(94,106,210,.25)}
+  .era-saas .panels{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;width:100%}
+  .era-saas .panel{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.09);border-radius:10px;padding:14px}
+  .era-saas .panel h3{margin:0 0 6px;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:#8a8f98}
+  .era-saas .panel p{margin:0 0 6px}.era-saas .panel p:last-child{margin-bottom:0}
+  .era-saas .bignum{font-size:26px;font-weight:700;letter-spacing:-.02em}
+  .era-saas .prov{font-family:ui-monospace,Menlo,monospace;color:#8a8f98;font-size:12px}
+  .era-saas .decision,.era-saas .state-banner{background:rgba(94,106,210,.12);
+    border:1px solid rgba(94,106,210,.5);border-radius:10px;padding:14px}
+  .era-saas .actions button{border-radius:8px;border:1px solid rgba(255,255,255,.16);background:#5e6ad2;color:#fff}
+  .era-saas .actions button.secondary{background:transparent;color:#e6e6e6}
+  .era-saas .composer{border-top:1px solid #26282b}
+  .era-saas .composer input{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);
+    border-radius:8px;color:#e6e6e6}
+  .era-saas .composer button{border-radius:8px;border:1px solid rgba(255,255,255,.16);background:#5e6ad2;color:#fff}
+  @media (max-width:640px){.era-saas .saas-wrap{grid-template-columns:1fr}
+    .era-saas .sidebar{border-right:0;border-bottom:1px solid #26282b}
+    .era-saas .sidebar ul{flex-direction:row;flex-wrap:wrap}}
+
+  /* 4 undirected AI default (deliberate) */
+  .era-ai{background:linear-gradient(135deg,#4f46e5,#9333ea 55%,#ec4899);color:#1f2430;border-radius:24px;
+    font-family:Inter,"Helvetica Neue",Arial,sans-serif;padding:10px}
+  .era-ai .chat{background:rgba(255,255,255,.97);border-radius:20px}
+  .era-ai .ai-head{text-align:center;padding:22px 20px 4px}
+  .era-ai .pill{display:inline-block;background:#eef2ff;color:#4f46e5;border-radius:999px;
+    padding:4px 14px;font-size:12px;font-weight:700}
+  .era-ai .ai-head h3{margin:10px 0 0;font-size:26px;letter-spacing:-.02em}
+  .era-ai .ai-head h3 .grad{background:linear-gradient(90deg,#6366f1,#ec4899);
+    -webkit-background-clip:text;background-clip:text;color:transparent}
+  .era-ai .bubble{border-radius:20px}
+  .era-ai .row.user .bubble{color:#fff;background:linear-gradient(90deg,#6366f1,#a855f7)}
+  .era-ai .row.asst .bubble{background:#f5f3ff;border:1px solid #e9e5ff}
+  .era-ai .typing{display:inline-flex;gap:5px;align-items:center}
+  .era-ai .typing i{width:8px;height:8px;border-radius:50%;background:#a855f7;display:inline-block;
+    animation:blink 1.2s infinite}
+  .era-ai .typing i:nth-child(2){animation-delay:.2s}.era-ai .typing i:nth-child(3){animation-delay:.4s}
+  @keyframes blink{0%,80%,100%{opacity:.25}40%{opacity:1}}
+  .era-ai .chips{display:flex;flex-wrap:wrap;gap:8px}
+  .era-ai .chips button{font:inherit;font-size:13px;font-weight:600;min-height:40px;cursor:pointer;
+    border:1px solid #c7d2fe;background:#fff;color:#4f46e5;border-radius:999px;padding:8px 14px}
+  .era-ai .decision,.era-ai .state-banner{background:#fff;border:1px solid #e5e7eb;border-radius:16px;
+    box-shadow:0 8px 24px rgba(99,102,241,.15);padding:16px}
+  .era-ai .actions button{border:0;border-radius:999px;color:#fff;background:linear-gradient(90deg,#6366f1,#a855f7)}
+  .era-ai .actions button.secondary{background:#fff;color:#4f46e5;border:1px solid #c7d2fe}
+  .era-ai .composer input{border:1px solid #ddd6fe;border-radius:999px}
+  .era-ai .composer button{border:0;border-radius:999px;color:#fff;background:linear-gradient(90deg,#6366f1,#ec4899)}
+
+  /* 5 over-correction: cream / serif editorial chat */
+  .era-cream{background:#fbf9f5;color:#33302a;border:1px solid #e7ded2;border-radius:6px;
+    font-family:Georgia,"Times New Roman",serif}
+  .era-cream .thread{max-width:640px;margin:0 auto;padding:28px 24px}
+  .era-cream .eyebrow{font-family:ui-monospace,Menlo,monospace;font-size:11px;letter-spacing:.18em;
+    text-transform:uppercase;color:#96421f}
+  .era-cream .bubble{max-width:100%;padding:0}
+  .era-cream .row.user .bubble{font-style:italic;font-size:24px;line-height:1.25;text-align:left}
+  .era-cream .row.asst .bubble{font-size:17px}
+  .era-cream .bubble .accent{color:#96421f;font-style:italic}
+  .era-cream .decision,.era-cream .state-banner{border-top:1px solid #e7ded2;padding-top:16px}
+  .era-cream .actions button{border-radius:999px;border:1px solid #96421f;background:#96421f;
+    color:#fbf9f5;font-family:inherit}
+  .era-cream .actions button.secondary{background:transparent;color:#96421f}
+  .era-cream .prov{border-top:1px solid #e7ded2;padding-top:10px;font-style:italic;color:#6b6459}
+  .era-cream .composer{max-width:640px;margin:0 auto;border-top:1px solid #e7ded2}
+  .era-cream .composer input{border:0;border-bottom:1px solid #cbbfa9;background:transparent;
+    font-family:inherit;font-style:italic}
+  .era-cream .composer button{border-radius:999px;border:1px solid #96421f;background:transparent;
+    color:#96421f;font-family:inherit}
+
+  /* 6 directed modern */
+  .era-directed{background:#fff;color:#141414;border:2px solid #141414;border-radius:4px}
+  .era-directed .chatbar{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;
+    padding:14px 20px;border-bottom:1px solid #141414;font-size:13px;letter-spacing:.1em;
+    text-transform:uppercase;font-weight:700}
+  .era-directed .bubble{border-radius:4px}
+  .era-directed .row.user .bubble{background:#141414;color:#fff;font-weight:600}
+  .era-directed .row.asst{flex-direction:column}
+  .era-directed .phases{border:1px solid #ddd;border-radius:4px;padding:12px 16px;margin-bottom:12px}
+  .era-directed .phases .phase-line{margin:0 0 8px;font-weight:700}
+  .era-directed .phases ol{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px 20px}
+  .era-directed .phases li{color:#555}
+  .era-directed .phases li.done{color:#141414}
+  .era-directed .phases li .mark{display:inline-block;width:1.2em;font-weight:700;color:#1d3fbf}
+  .era-directed .phases button{font:inherit;font-size:13px;font-weight:600;min-height:40px;cursor:pointer;
+    margin-top:10px;border:2px solid #141414;border-radius:4px;background:#fff;color:#141414;padding:7px 14px}
+  .era-directed .verdict{font-size:clamp(22px,4vw,30px);line-height:1.15;font-weight:800;
+    letter-spacing:-.02em;margin:0 0 14px;max-width:34ch}
+  .era-directed .verdict .hl{background:#ffe45c;padding:0 5px}
+  .era-directed .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+  .era-directed .card{border:1px solid #141414;border-radius:4px;padding:16px}
+  .era-directed .card h3{margin:0 0 8px;font-size:12px;letter-spacing:.12em;text-transform:uppercase}
+  .era-directed .card p{margin:0 0 6px}.era-directed .card p:last-child{margin-bottom:0}
+  .era-directed .bignum{font-size:30px;font-weight:800;letter-spacing:-.02em}
+  .era-directed .prov{color:#444;border-top:1px solid #ddd;padding-top:8px;margin-top:10px}
+  .era-directed .risk-card{border:2px solid #141414;border-radius:4px;padding:16px;margin-top:12px}
+  .era-directed .risk-card h3{margin:0 0 8px;font-size:12px;letter-spacing:.12em;text-transform:uppercase}
+  .era-directed .risk-card p{margin:0 0 6px}
+  .era-directed .decision{border-top:1px solid #141414;padding-top:14px}
+  .era-directed .state-banner{border:2px solid #141414;border-radius:4px;padding:14px;background:#f4f7ff}
+  .era-directed .state-banner.warn{background:#fff4e0}
+  .era-directed .actions button{border:2px solid #141414;border-radius:4px;background:#1d3fbf;color:#fff}
+  .era-directed .actions button.secondary{background:#fff;color:#141414}
+  .era-directed .composer{border-top:1px solid #141414}
+  .era-directed .composer input{border:2px solid #141414;border-radius:4px}
+  .era-directed .composer button{border:2px solid #141414;border-radius:4px;background:#141414;color:#fff}
+
+  @media (prefers-reduced-motion:reduce){
+    *,*::before,*::after{animation:none!important;transition:none!important}
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="kicker">Example 2 · AI chat</div>
+  <h1>Same morning, six chats.</h1>
+  <p class="lede">The dashboard sample tests whether Devon can scan and act. This one
+  tests whether Devon can delegate and approve. At 6:30 AM Devon asks an assistant,
+  “What needs me this morning?” — one prompt, one set of facts, one decision,
+  in six design languages. <b>The facts never change. Only the decisions do.</b>
+  Your approve / edit / reject choice carries across eras.</p>
+  <nav class="switcher" id="switcher" aria-label="Design era"></nav>
+</header>
+<main>
+  <section class="caption" id="caption" aria-live="polite"></section>
+  <section class="stage" id="stage"></section>
+</main>
+<footer>
+  Fictional store, fictional numbers, no real brand's copy or imagery. The thread is
+  written once and re-skinned six ways — no agent composes anything here.
+  Statement and tasks: SAMPLE-STATEMENT.md. Dashboard counterpart: ../era-gallery/.
+  Era 4 is deliberately the undirected default; every other era is a choice someone made.
+</footer>
+<script>
+"use strict";
+/* Locked facts — SAMPLE-STATEMENT.md. Every era renders all of these. */
+const F = {
+  prompt: "What needs me this morning?",
+  overnight: "Overnight: 14 orders, $1,240 (11 web, 2 Amazon, 1 eBay).",
+  late: "3 orders from yesterday are past their shipping deadline.",
+  walmart: "The Walmart channel connection has been down since 11 PM.",
+  risk: "5 SKUs are at zero stock but still live. The Leather Weekender Bag is live on 3 channels with 0 on the shelf.",
+  rec: "Recommendation: pause the 5 zero-stock listings. If they stay live, the next order oversells — a refund and an unhappy customer.",
+  editHint: "Edit means pause for 24 hours, or until restock.",
+  prov: "Synced 6:30 AM · 812 SKUs · 5 channels"
+};
+const ERAS = [
+ {id:"skeuo",label:"Texture",years:"~2011 · skeuomorphic messenger",
+  title:"A messenger you already know how to use.",
+  opt:"Optimised for: familiarity. Glossy bubbles on linen, stitched leather, a green Send button — the assistant feels like texting a person, so Devon needs no instructions.",
+  cost:"Costs: the decision is bolted onto bubbles, provenance shrinks to a timestamp, and approving an agent's action looks exactly like sending a text. Trust is borrowed from the metaphor, not earned by evidence.",
+  tell:"Tell to notice: nothing distinguishes “approve this pause” from “reply to a friend” — same gloss, same green."},
+ {id:"flat",label:"Flat system",years:"~2015 · Material chat",
+  title:"Chat, systematised.",
+  opt:"Optimised for: clarity and consistency. App bar, flat bubbles, one accent, a floating send button, decision buttons that look like system actions.",
+  cost:"Costs: this could be any support chat. The verdict carries the same weight as the overnight recap, and provenance is caption text under the answer it should be vouching for.",
+  tell:"Tell to notice: hierarchy comes from elevation, not importance — the riskiest sentence and the revenue split are the same card."},
+ {id:"saas",label:"SaaS dark",years:"~2021 · command + panel",
+  title:"A console wearing a chat.",
+  opt:"Optimised for: density and speed. Sidebar threads, a ⌘K bar, dense panel cards, provenance in mono — a power user can scan the whole morning at once.",
+  cost:"Costs: Devon at 6:30 AM, before opening, is not operating a console. The one decision becomes a panel among panels, and keyboard-first chrome has little to say on a phone.",
+  tell:"Tell to notice: the thread has become a workspace; the approval surface is styled like every other control in it."},
+ {id:"ai",label:"AI default",years:"undirected · deliberate",
+  title:"Every assistant, averaged.",
+  opt:"Optimised for: the centre of the distribution. Purple gradient, sparkles, typing dots, generic suggestion chips, a friendly wall of text that contains everything.",
+  cost:"Costs: the decision is buried at the bottom of the wall, provenance is an afterthought, and the chips suggest generic next steps instead of the one decision that matters. Trust is asked for with sparkles, not evidence.",
+  tell:"Tell to notice: ✨, typing dots, “Great question!” — and how far you scroll before approve / edit / reject appears."},
+ {id:"cream",label:"Over-correction",years:"~2026 · cream/serif chat",
+  title:"A letter from your store.",
+  opt:"Optimised for: calm. Editorial serif on warm paper, the prompt as an italic pull-quote, the answer as considered prose, provenance as a footnote.",
+  cost:"Costs: urgency is muted. The oversell risk arrives in the same quiet voice as the overnight recap, and approving feels like signing a letter. It is also already a template — the anti-default, in chat form.",
+  tell:"Tell to notice: mono eyebrows and a terracotta accent word — this year's sparkle, now with a composer."},
+ {id:"directed",label:"Directed",years:"decisions made",
+  title:"Verdict first, then the evidence.",
+  opt:"Optimised for: delegating safely. Working state as phases Devon can reason about, verdict first, structured cards in the thread, provenance beside the numbers, and the approval surface next to the risk and its consequence. Edit changes the pause in place; undo is one tap.",
+  cost:"Costs: someone had to decide the structure — what counts as the verdict, which phases to name, what the cards hold — and free-form chat is deliberately secondary. That structure is work the default does not do for you.",
+  tell:"Tell to notice: the only highlight on the page is spent once, on the decision; provenance sits beside the numbers, not below the thread."}
+];
+let era = "directed", decision = null, editing = false, extra = [], replayTimer = null;
+const switcher = document.getElementById("switcher");
+ERAS.forEach((e, i) => {
+  const b = document.createElement("button"); b.type = "button"; b.dataset.era = e.id;
+  b.innerHTML = e.label + "<small>" + e.years + "</small>";
+  b.setAttribute("aria-pressed", e.id === era ? "true" : "false");
+  b.addEventListener("click", () => setEra(e.id));
+  b.addEventListener("keydown", ev => {
+    if (ev.key === "ArrowRight" || ev.key === "ArrowLeft") { ev.preventDefault();
+      const n = (i + (ev.key === "ArrowRight" ? 1 : ERAS.length - 1)) % ERAS.length;
+      setEra(ERAS[n].id); switcher.children[n].focus(); }});
+  switcher.appendChild(b);
+});
+function setEra(id) { era = id;
+  [...switcher.children].forEach(b => b.setAttribute("aria-pressed", b.dataset.era === id ? "true" : "false"));
+  render(); }
+function esc(s) { return s.replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+function stateText() {
+  if (decision === "approved") return "✓ Paused: the 5 zero-stock listings are paused.";
+  if (decision === "edited24") return "✓ Paused for 24 hours: the 5 zero-stock listings are paused for 24 hours.";
+  if (decision === "editedRestock") return "✓ Paused until restock: the 5 zero-stock listings are paused until restock.";
+  if (decision === "rejected") return "⚠ Kept live: the 5 zero-stock listings stay live. The next order for one oversells — a refund and an unhappy customer.";
+  return "";
+}
+function decisionHTML() {
+  if (decision) {
+    return `<div class="state-banner${decision === "rejected" ? " warn" : ""}" role="status">
+      <p>${stateText()}</p>
+      <div class="actions"><button type="button" class="secondary" data-act="undo">Undo</button></div></div>`;
+  }
+  if (editing) {
+    return `<div class="decision"><p class="q">Pause the 5 listings for how long?</p>
+      <p class="hint">${F.editHint}</p>
+      <div class="actions">
+        <button type="button" data-act="edit24">Pause for 24 hours</button>
+        <button type="button" data-act="editRestock">Pause until restock</button>
+        <button type="button" class="secondary" data-act="editBack">Back</button>
+      </div></div>`;
+  }
+  return `<div class="decision"><p class="q">Pause the 5 zero-stock listings?</p>
+    <p class="hint">${F.editHint} Reject keeps them live.</p>
+    <div class="actions">
+      <button type="button" data-act="approve">Approve pause</button>
+      <button type="button" class="secondary" data-act="edit">Edit</button>
+      <button type="button" class="secondary" data-act="reject">Reject</button>
+    </div></div>`;
+}
+function extraHTML() {
+  return extra.map(m => `<div class="row ${m.who === "user" ? "user" : "asst"}">
+    <div class="bubble"><p>${esc(m.text)}</p></div></div>`).join("");
+}
+function composerHTML(placeholder, sendLabel, sendAria) {
+  return `<div class="composer">
+    <input type="text" data-composer aria-label="Message the assistant" placeholder="${placeholder}">
+    <button type="button" data-act="send" aria-label="${sendAria || "Send message"}">${sendLabel}</button>
+  </div>`;
+}
+function userRow(extraClass) {
+  return `<div class="row user"><div class="bubble ${extraClass || ""}"><p>${F.prompt}</p></div></div>`;
+}
+
+function skeuoHTML() {
+  return `<div class="chat">
+    <div class="chatbar"><b>Park Street Goods</b><span>Assistant · 6:30 AM</span></div>
+    <div class="thread">
+      <div class="row user"><div class="bubble"><p>${F.prompt}</p><div class="stamp">Devon · 6:30 AM</div></div></div>
+      <div class="row asst"><div class="bubble"><p>Morning, Devon. ${F.overnight}</p><div class="stamp">Assistant · 6:30 AM</div></div></div>
+      <div class="row asst"><div class="bubble"><p>${F.late} ${F.walmart}</p></div></div>
+      <div class="row asst"><div class="bubble"><p>${F.risk}</p><p>${F.rec}</p>
+        <p class="prov">${F.prov}.</p>${decisionHTML()}</div></div>
+      ${extraHTML()}
+    </div>
+    ${composerHTML("Type a message", "Send")}
+  </div>`;
+}
+function flatHTML() {
+  return `<div class="chat">
+    <div class="appbar"><b>Park Street Goods</b><span>Assistant</span></div>
+    <div class="thread">
+      ${userRow()}
+      <div class="row asst"><div class="bubble">
+        <div class="who">Assistant</div>
+        <p>One decision needs you before opening: whether to pause 5 listings that are out of stock but still live.</p>
+        <ul class="facts">
+          <li>${F.overnight}</li>
+          <li>${F.late}</li>
+          <li>${F.walmart}</li>
+          <li>${F.risk}</li>
+        </ul>
+        <p>${F.rec}</p>
+        <p class="prov">${F.prov}.</p>
+        ${decisionHTML()}
+      </div></div>
+      ${extraHTML()}
+    </div>
+    ${composerHTML("Message", "➤", "Send message")}
+  </div>`;
+}
+function saasHTML() {
+  return `<div class="chat"><div class="saas-wrap">
+    <aside class="sidebar" aria-label="Threads">
+      <p class="side-h">Park Street Goods</p>
+      <ul>
+        <li aria-current="true">What needs me this morning?</li>
+        <li>Orders</li><li>Inventory</li><li>Channels</li>
+      </ul>
+    </aside>
+    <div>
+      <button type="button" class="cmdbar" data-act="cmd"><kbd>⌘K</kbd>&ensp;Ask or command…</button>
+      <div class="thread">
+        ${userRow()}
+        <div class="row asst"><div class="panels">
+          <div class="panel"><h3>Overnight</h3>
+            <p class="bignum">14 orders · $1,240</p>
+            <p>11 web · 2 Amazon · 1 eBay</p>
+            <p class="prov">${F.prov}</p></div>
+          <div class="panel"><h3>Needs attention</h3>
+            <p>${F.late}</p><p>${F.walmart}</p>
+            <p class="prov">${F.prov}</p></div>
+          <div class="panel"><h3>Inventory risk</h3>
+            <p>${F.risk}</p>
+            <p class="prov">${F.prov}</p></div>
+        </div></div>
+        <div class="row asst"><div class="bubble" style="max-width:100%;width:100%">
+          <p>${F.rec}</p>${decisionHTML()}
+        </div></div>
+        ${extraHTML()}
+      </div>
+      ${composerHTML("Ask anything…", "Send")}
+    </div>
+  </div></div>`;
+}
+function aiHTML() {
+  return `<div class="chat">
+    <div class="ai-head"><span class="pill">✨ AI Assistant</span>
+      <h3>Good morning, <span class="grad">Devon</span> ✨</h3></div>
+    <div class="thread">
+      ${userRow()}
+      <div class="row asst"><div class="bubble" aria-label="Assistant is typing">
+        <span class="typing" aria-hidden="true"><i></i><i></i><i></i></span></div></div>
+      <div class="row asst"><div class="bubble">
+        <p>Great question! ✨ Here is a summary of everything happening at Park Street Goods this morning. ${F.overnight} ${F.late} ${F.walmart} ${F.risk} ${F.rec} ${F.editHint} This is based on your latest synced data (${F.prov}), so you can feel confident acting on it. Let me know if you would like me to dive deeper into any of these areas, explore your options in more detail, or help with anything else at all — I am here to help you have a great day! 🚀</p>
+        <div class="chips" aria-label="Suggestions">
+          <button type="button" data-chip="Tell me more">✨ Tell me more</button>
+          <button type="button" data-chip="Show insights">📊 Show insights</button>
+          <button type="button" data-chip="What else can you do?">💡 What else can you do?</button>
+        </div>
+        ${decisionHTML()}
+      </div></div>
+      ${extraHTML()}
+    </div>
+    ${composerHTML("Ask me anything ✨", "Send ✨")}
+  </div>`;
+}
+function creamHTML() {
+  return `<div class="chat">
+    <div class="thread">
+      <div><p class="eyebrow">Park Street Goods — 6:30 AM</p></div>
+      ${userRow()}
+      <div class="row asst"><div class="bubble">
+        <p class="eyebrow">The night</p>
+        <p>${F.overnight} ${F.late}</p>
+        <p class="eyebrow">The channels</p>
+        <p>${F.walmart} And ${F.risk.charAt(0).toLowerCase() + F.risk.slice(1)}</p>
+        <p class="eyebrow">The decision</p>
+        <p>${F.rec} <span class="accent">${F.editHint}</span></p>
+        ${decisionHTML()}
+        <p class="prov">${F.prov}. That is where these numbers came from.</p>
+      </div></div>
+      ${extraHTML()}
+    </div>
+    ${composerHTML("Write back…", "Send")}
+  </div>`;
+}
+function directedHTML() {
+  const phases = ["Checking orders", "Checking inventory", "Checking channels"];
+  return `<div class="chat">
+    <div class="chatbar"><span>Park Street Goods</span><span>6:30 AM · before opening</span></div>
+    <div class="thread">
+      ${userRow()}
+      <div class="row asst">
+        <div class="phases">
+          <p class="phase-line" data-phase-line aria-live="polite">Checking orders → inventory → channels — done.</p>
+          <ol>${phases.map(p => `<li class="done" data-phase><span class="mark" aria-hidden="true">✓</span>${p} — done</li>`).join("")}</ol>
+          <button type="button" data-act="replay">Replay check</button>
+        </div>
+        <p class="verdict">Yes — one decision before opening: <span class="hl">pause the 5 listings that are out of stock but still live.</span></p>
+        <div class="cards">
+          <div class="card"><h3>Overnight</h3>
+            <p class="bignum">14 orders · $1,240</p>
+            <p>11 web · 2 Amazon · 1 eBay</p>
+            <p class="prov">${F.prov}</p></div>
+          <div class="card"><h3>Also needs attention</h3>
+            <p>${F.late}</p>
+            <p>${F.walmart}</p>
+            <p class="prov">${F.prov}</p></div>
+        </div>
+        <div class="risk-card"><h3>The risk, and your call</h3>
+          <p>${F.risk}</p>
+          <p>${F.rec}</p>
+          ${decisionHTML()}
+          <p class="prov">${F.prov}. Edit the pause in place — 24 hours or until restock — or undo after deciding.</p>
+        </div>
+      </div>
+      ${extraHTML()}
+    </div>
+    ${composerHTML("Ask a follow-up — the decision above stays put", "Send")}
+  </div>`;
+}
+const RENDERERS = {skeuo: skeuoHTML, flat: flatHTML, saas: saasHTML,
+  ai: aiHTML, cream: creamHTML, directed: directedHTML};
+function render(focusSel) {
+  if (replayTimer) { clearInterval(replayTimer); replayTimer = null; }
+  const e = ERAS.find(x => x.id === era);
+  document.getElementById("caption").innerHTML =
+    `<h2>${e.title}</h2><p>${e.opt}</p><p>${e.cost}</p><p class="tell">${e.tell}</p>`;
+  const stage = document.getElementById("stage");
+  stage.innerHTML = `<div class="era-${era}">${RENDERERS[era]()}</div>`;
+  const composer = stage.querySelector("[data-composer]");
+  function send() {
+    const text = composer.value.trim();
+    if (!text) { composer.focus(); return; }
+    extra.push({who: "user", text});
+    extra.push({who: "asst", text: decision
+      ? "Noted. Your decision above stands unless you undo it."
+      : "Noted. The pause decision above is still yours — approve, edit (24 hours / until restock), or reject it when you are ready."});
+    render("[data-composer]");
+  }
+  stage.querySelectorAll("[data-act]").forEach(b => b.addEventListener("click", () => {
+    const act = b.dataset.act;
+    if (act === "approve") { decision = "approved"; editing = false; render('[data-act="undo"]'); }
+    else if (act === "reject") { decision = "rejected"; editing = false; render('[data-act="undo"]'); }
+    else if (act === "edit") { editing = true; render('[data-act="edit24"]'); }
+    else if (act === "edit24") { decision = "edited24"; editing = false; render('[data-act="undo"]'); }
+    else if (act === "editRestock") { decision = "editedRestock"; editing = false; render('[data-act="undo"]'); }
+    else if (act === "editBack") { editing = false; render('[data-act="edit"]'); }
+    else if (act === "undo") { decision = null; editing = false; render('[data-act="approve"]'); }
+    else if (act === "send") { send(); }
+    else if (act === "cmd") { composer.focus(); }
+    else if (act === "replay") { replayPhases(stage); }
+  }));
+  stage.querySelectorAll("[data-chip]").forEach(b => b.addEventListener("click", () => {
+    composer.value = b.dataset.chip; composer.focus();
+  }));
+  composer.addEventListener("keydown", ev => { if (ev.key === "Enter") { ev.preventDefault(); send(); } });
+  if (focusSel) { const t = stage.querySelector(focusSel); if (t) t.focus(); }
+}
+function replayPhases(stage) {
+  const items = [...stage.querySelectorAll("[data-phase]")];
+  const line = stage.querySelector("[data-phase-line]");
+  const names = ["Checking orders", "Checking inventory", "Checking channels"];
+  const setItem = (li, name, done) => {
+    li.classList.toggle("done", done);
+    li.innerHTML = `<span class="mark" aria-hidden="true">${done ? "✓" : "…"}</span>${name} — ${done ? "done" : "checking"}`;
+  };
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    items.forEach((li, i) => setItem(li, names[i], true));
+    line.textContent = "Checking orders → inventory → channels — done.";
+    return;
+  }
+  let step = 0;
+  items.forEach((li, i) => setItem(li, names[i], false));
+  line.textContent = "Checking orders → inventory → channels…";
+  if (replayTimer) clearInterval(replayTimer);
+  replayTimer = setInterval(() => {
+    if (step < items.length) { setItem(items[step], names[step], true); step++; }
+    if (step >= items.length) {
+      clearInterval(replayTimer); replayTimer = null;
+      line.textContent = "Checking orders → inventory → channels — done.";
+    }
+  }, 550);
+}
+render();
+</script>
+</body>
+</html>

@@ -1,0 +1,661 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Same briefing, three composers — control models</title>
+<style>
+  :root{--ink:#141414;--paper:#fff;--cobalt:#1d3fbf;--verdict:#ffe45c;--risk:#b3261e;--muted:#555}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--paper);color:var(--ink);
+    font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;line-height:1.45}
+  header,main,footer{max-width:880px;margin:0 auto;padding:0 20px}
+  header{padding-top:36px;border-bottom:3px solid var(--ink);padding-bottom:18px}
+  .kicker{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--cobalt);font-weight:700}
+  h1{font-size:clamp(28px,5vw,44px);line-height:1.05;margin:8px 0 10px;letter-spacing:-.02em}
+  .lede{max-width:62ch;color:#222;margin:0}
+  .lede b{background:var(--verdict);padding:0 3px}
+  nav.switcher{display:flex;flex-wrap:wrap;gap:0;margin:22px 0 0;border:2px solid var(--ink)}
+  nav.switcher button{flex:1 1 30%;appearance:none;background:#fff;border:0;border-right:1px solid #ccc;
+    border-bottom:1px solid #ccc;padding:10px 8px;font:inherit;font-size:13px;font-weight:600;cursor:pointer;text-align:left}
+  nav.switcher button small{display:block;font-weight:400;color:var(--muted)}
+  nav.switcher button[aria-pressed="true"]{background:var(--ink);color:#fff}
+  nav.switcher button[aria-pressed="true"] small{color:#ddd}
+  button:focus-visible,input:focus-visible,pre:focus-visible,iframe:focus-visible{
+    outline:3px solid var(--cobalt);outline-offset:2px}
+  .caption{border-left:4px solid var(--cobalt);padding:4px 0 4px 14px;margin:20px 0}
+  .caption h2{margin:0 0 4px;font-size:20px}
+  .caption p{margin:3px 0;max-width:68ch}
+  .caption dl{margin:10px 0 0}
+  .caption dt{font-size:12px;letter-spacing:.1em;text-transform:uppercase;font-weight:700;color:var(--cobalt);margin-top:8px}
+  .caption dd{margin:1px 0 0;max-width:68ch}
+  .stage{margin:0 0 20px}
+  footer{border-top:1px solid #ccc;padding:16px 20px 40px;color:var(--muted);font-size:14px}
+
+  /* ---- directed-modern skin, identical across all three models ----
+     Same skin on purpose: the only variable is who composed the screen. */
+  .skin{background:#fff;color:#141414;border:2px solid #141414;border-radius:4px}
+  .skin .head{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:baseline;
+    padding:18px 22px 12px;border-bottom:1px solid #141414}
+  .skin h3{font-size:22px;letter-spacing:-.01em;margin:0}
+  .skin .verdict{background:var(--verdict);font-weight:700;padding:2px 8px}
+  .skin .pad{padding:6px 22px 22px}
+  .skin .sync{color:#444;font-size:14px;margin:10px 0 0}
+  .skin .stats{display:flex;flex-wrap:wrap;gap:10px 28px;border-bottom:1px solid #ddd;
+    padding:12px 0 14px;margin:0}
+  .skin .stat{flex:1 1 120px}
+  .skin .stat b{display:block;font-size:26px;line-height:1.1}
+  .skin .stat span{color:#444;font-size:14px}
+  .skin .issues{margin:14px 0;padding-left:20px}
+  .skin .issues li{margin:4px 0}
+  .skin .decision{border:2px solid #141414;border-radius:4px;padding:16px;background:#fff;margin-top:14px}
+  .skin .decision .risk{font-weight:700;color:var(--risk);margin-top:0}
+  .skin .actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px;align-items:center}
+  .skin .actions button{font:inherit;font-weight:600;padding:11px 18px;cursor:pointer;
+    border:2px solid #141414;border-radius:4px;background:var(--cobalt);color:#fff}
+  .skin .actions button.secondary{background:#fff;color:#141414}
+  .skin .actions button.danger{background:#fff;color:var(--risk);border-color:var(--risk)}
+  .skin .editbox{display:none;margin-top:14px;border-top:1px solid #ddd;padding-top:12px}
+  .skin .editbox.open{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center}
+  .skin .editbox label{display:flex;gap:7px;align-items:center;cursor:pointer;font-weight:600}
+  .skin .editbox button{font:inherit;font-weight:600;padding:9px 16px;cursor:pointer;
+    border:2px solid #141414;border-radius:4px;background:var(--cobalt);color:#fff}
+  .skin .state{font-weight:700;margin:14px 0 0}
+  .skin .prov{color:#444;font-size:14px;margin:14px 0 0}
+
+  /* exhibit chrome: labels that say who made what */
+  .tag{display:inline-block;font-size:11px;letter-spacing:.08em;text-transform:uppercase;font-weight:700;
+    border:1px solid #141414;padding:1px 7px;margin:0 0 8px;background:#fff}
+  .emit{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 12px;font-size:14px}
+  .emit code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;background:#f2f2f2;
+    border:1px solid #ccc;padding:2px 7px}
+  .rejected{border:2px dashed var(--risk);color:var(--risk);border-radius:4px;padding:12px 16px;margin-top:14px}
+  .rejected code{font-family:ui-monospace,Menlo,Consolas,monospace}
+  .empty{border:2px dashed #999;color:var(--muted);border-radius:4px;padding:22px;text-align:center}
+  .streamctl{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:0 0 12px}
+  .streamctl button{font:inherit;font-weight:600;padding:9px 16px;cursor:pointer;
+    border:2px solid #141414;border-radius:4px;background:#fff;color:#141414}
+  .streamctl button.primary{background:var(--cobalt);color:#fff}
+  .streamctl .where{font-size:14px;color:var(--muted)}
+  .hostchrome{border:2px solid #141414;border-radius:4px;overflow:hidden}
+  .hostbar{background:#141414;color:#fff;padding:10px 16px;font-size:14px}
+  .hostbar b{display:block;font-size:15px}
+  .hostbar span{color:#ddd}
+  .hoststate{padding:10px 16px;border-top:1px solid #141414;font-size:14px;background:#f7f7f7}
+  .hoststate b{font-weight:700}
+  iframe.miniapp{display:block;width:100%;height:600px;border:0;background:#fff}
+  @media (max-width:560px){iframe.miniapp{height:840px}}
+
+  /* inspector */
+  .inspector{border:2px solid #141414;border-radius:4px;margin:0 0 28px}
+  .inspector .ibar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;
+    padding:10px 16px;border-bottom:1px solid #141414}
+  .inspector h2{font-size:16px;margin:0}
+  .inspector .ibar p{margin:2px 0 0;font-size:13px;color:var(--muted);max-width:60ch}
+  .inspector button{font:inherit;font-weight:600;padding:8px 14px;cursor:pointer;
+    border:2px solid #141414;border-radius:4px;background:#fff;color:#141414}
+  .inspector pre{margin:0;padding:14px 16px;overflow-x:auto;background:#111;color:#f2f2f2;
+    font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12.5px;line-height:1.55;
+    max-height:480px;overflow-y:auto;white-space:pre}
+  .copied{font-size:13px;color:var(--cobalt);font-weight:700}
+  @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <div class="kicker">Axis B · Control models</div>
+  <h1>Same briefing, three composers.</h1>
+  <p class="lede">One locked sample statement — Devon, Park Street Goods, 6:30 AM,
+  14 orders, 5 zero-stock listings still live — in one directed-modern skin,
+  composed three different ways. <b>The facts and the skin never change.
+  Only who decides what the screen looks like does.</b>
+  Your approve / edit / reject choice carries across models, because it is the
+  same product moment. The inspector under each model shows exactly what
+  crossed the boundary.</p>
+  <nav class="switcher" id="switcher" aria-label="Control model"></nav>
+</header>
+<main>
+  <section class="caption" id="caption" aria-live="polite"></section>
+  <section class="stage" id="stage"></section>
+  <section class="inspector" aria-labelledby="inspector-title">
+    <div class="ibar">
+      <div>
+        <h2 id="inspector-title">Inspector</h2>
+        <p id="inspector-note"></p>
+      </div>
+      <div>
+        <span class="copied" id="copied" role="status"></span>
+        <button type="button" id="copy">Copy payload</button>
+      </div>
+    </div>
+    <pre id="payload" tabindex="0" aria-label="Payload that crossed the boundary, as JSON"></pre>
+  </section>
+</main>
+<footer>
+  Fictional data from the public modern-dashboard-briefing-concepts demo.
+  Statement and tasks: ../era-gallery/SAMPLE-STATEMENT.md. Frameworks and
+  scoring: ../../docs/frameworks.md and ../../docs/rubric.md in this repo.
+  Every agent here is scripted — no live model runs on this page. The point is
+  the boundary, and the inspector is where you can see it.
+</footer>
+<script>
+"use strict";
+/* Locked statement (../era-gallery/SAMPLE-STATEMENT.md). No number on this
+   page exists outside this table. */
+const DATA = {
+  store:"Devon · Park Street Goods", time:"6:30 AM",
+  sync:"812 SKUs · 5 channels · last synced 6:30 AM",
+  orders:"14", revenue:"$1,240", split:"11 web · 2 Amazon · 1 eBay",
+  issues:["3 orders past their shipping deadline from yesterday",
+          "Walmart channel connection down since 11 PM"],
+  risk:"5 SKUs at zero stock, still live on channels",
+  named:"Leather Weekender Bag — live on 3 channels, 0 on the shelf",
+  recommendation:"Pause the 5 listings",
+  prov:"Source: inventory + orders synced 6:30 AM. Fictional demo data."
+};
+const MODELS = [
+ {id:"controlled",label:"Controlled",sub:"agent picks your components",
+  title:"The agent chooses. Your components render.",
+  intro:"A simulated agent emits tool calls; the host renders its own pre-built components with the arguments filled in. Tool-part style, as in the Vercel AI SDK.",
+  who:"The agent picks which component appears and supplies its data. The host designed every pixel in advance.",
+  may:"Only the components the host built and exposed as tools — here, BriefingCard and DecisionCard. No new layout, ever.",
+  trust:"The tool schema. Arguments are data, never markup; the agent cannot reach outside the component it picked.",
+  failure:"The moment needs a shape nobody pre-built. Then the agent squeezes it into the nearest card, or falls back to plain text.",
+  choose:"Chat inside your own product, regulated actions, and anywhere brand and accessibility must be entirely yours."},
+ {id:"declarative",label:"Declarative",sub:"agent describes, host renders",
+  title:"The agent describes. Your catalog decides what exists.",
+  intro:"A scripted stream, real catalog shape: the agent streams JSON naming components from a host-approved catalog, and the host renderer maps each type to DOM. A2UI-style. Step through it — one message in the stream tries to use a component that is not in the catalog.",
+  who:"The agent composes the layout — order, grouping, emphasis — from parts the host approved.",
+  may:"Only catalog types: BriefingStack, BriefingCard, DecisionCard, ContextLine. Anything else is rejected, visibly, below.",
+  trust:"The catalog. No code crosses the wire; designing the catalog is the product work, and a generic catalog looks generic through any protocol.",
+  failure:"Valid components, steered choices: ordering, defaults and omission can push a decision even when every component is allowed. Copy is still model-authored.",
+  choose:"Layout must vary per request, third-party agents compose inside your host, or the same agent must render natively on several platforms."},
+ {id:"open",label:"Open-ended",sub:"a mini-app in a sandbox",
+  title:"Someone else's app, inside your chrome.",
+  intro:"A self-contained mini briefing app runs in a sandboxed iframe, MCP Apps style. The host sends the data in; the app sends the decision back. Nothing else crosses.",
+  who:"The app's author — not the host, not the agent at runtime. The host only frames it and brokers messages.",
+  may:"Anything HTML can do, inside the frame. Its own markup, its own styles, its own accessibility — or lack of it.",
+  trust:"The sandbox attribute and the message channel. The frame gets an opaque origin: no host DOM, no cookies, no storage. The host validates every message it accepts.",
+  failure:"Accessibility, brand and performance are the widget author's problem, and host-specific extras erode portability. A bad widget is bad in your product's frame.",
+  choose:"Distribution inside other people's assistants, or a bespoke visualisation no catalog would justify."}
+];
+let model = "controlled";
+let decision = null;   // null | {kind:"approved"} | {kind:"edited",dur} | {kind:"rejected"}
+let editing = false;   // host-rendered edit box open (controlled + declarative)
+const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+function stateText(){
+  if(!decision) return "No decision yet — the 5 listings are still live.";
+  if(decision.kind==="approved") return "✓ Listings paused. The 5 zero-stock products are no longer for sale.";
+  if(decision.kind==="edited") return "✓ Listings paused "+decision.dur+". You can change this any time.";
+  return "⚠ Kept live. The next Weekender Bag order will oversell — expect a refund and an unhappy customer.";
+}
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));}
+
+/* Shared directed-skin fragments. Controlled and declarative render through
+   these; the iframe carries its own copy of the same skin — that duplication
+   is itself the open-ended model's cost. */
+function briefingInner(d){
+  return `<div class="head"><h3>${esc(d.store)} — ${esc(d.time)}</h3>
+      <span class="verdict">1 decision before opening</span></div>
+    <div class="pad"><p class="sync">${esc(d.sync)}</p>
+    <div class="stats">
+      <div class="stat"><b>${esc(d.orders)} orders</b><span>overnight</span></div>
+      <div class="stat"><b>${esc(d.revenue)}</b><span>revenue</span></div>
+      <div class="stat"><b>${esc(d.split)}</b><span>where they came from</span></div>
+    </div>
+    <ul class="issues">${d.issues.map(i=>`<li>${esc(i)}</li>`).join("")}</ul>`;
+}
+function decisionInner(d){
+  return `<div class="decision">
+    <p class="risk">${esc(d.risk)}.</p>
+    <p>${esc(d.named)}. The next order for it oversells: a refund and an unhappy customer.</p>
+    <p><strong>Recommendation: ${esc(d.recommendation.toLowerCase())}.</strong></p>
+    <div class="actions">
+      <button type="button" data-act="approve">Approve pause</button>
+      <button type="button" class="secondary" data-act="edit" aria-expanded="${editing}">Edit…</button>
+      <button type="button" class="danger" data-act="reject">Reject — keep live</button>
+      ${decision?`<button type="button" class="secondary" data-act="undo">Undo</button>`:""}
+    </div>
+    <div class="editbox ${editing?"open":""}" role="group" aria-label="Pause duration">
+      <label><input type="radio" name="dur" value="for 24 hours" checked> Pause 24 hours</label>
+      <label><input type="radio" name="dur" value="until restock"> Pause until restock</label>
+      <button type="button" data-act="apply-edit">Apply</button>
+    </div>
+    <p class="state" role="status">${esc(stateText())}</p>
+  </div>`;
+}
+function wireDecisionButtons(root, onDecision){
+  root.querySelectorAll("[data-act]").forEach(b=>b.addEventListener("click",()=>{
+    const act=b.dataset.act;
+    if(act==="edit"){editing=!editing;render();return;}
+    if(act==="approve") decision={kind:"approved"};
+    if(act==="reject") decision={kind:"rejected"};
+    if(act==="undo") decision=null;
+    if(act==="apply-edit"){
+      const dur=root.querySelector('input[name="dur"]:checked').value;
+      decision={kind:"edited",dur};
+    }
+    editing=false;
+    onDecision(act);
+    render();
+  }));
+}
+
+/* ================= (a) Controlled =================
+   Simulated agent: two tool calls, fixed script. Host registry maps each
+   tool name to a host component. Inspector shows the calls exactly, plus
+   the tool result the host sends back when Devon decides. */
+const TOOL_CALLS = [
+  {type:"tool-call",toolCallId:"call_1",toolName:"show_briefing_card",args:{
+    store:DATA.store,time:DATA.time,sync:DATA.sync,
+    orders:DATA.orders,revenue:DATA.revenue,split:DATA.split,issues:DATA.issues}},
+  {type:"tool-call",toolCallId:"call_2",toolName:"show_decision_card",args:{
+    risk:DATA.risk,named:DATA.named,recommendation:DATA.recommendation,
+    options:["approve","edit (24 hours / until restock)","reject"]}}
+];
+let toolResults = [];   // appended as Devon acts; shown in the inspector
+const HOST_COMPONENTS = {
+  show_briefing_card:{name:"BriefingCard",render:a=>briefingInner(a)},
+  show_decision_card:{name:"DecisionCard",render:a=>decisionInner(a)}
+};
+function renderControlled(stage){
+  const parts = TOOL_CALLS.map(call=>{
+    const comp = HOST_COMPONENTS[call.toolName];
+    return `<p class="emit"><span>Agent emitted</span> <code>${esc(call.toolName)}</code>
+      <span>→ host renders its own</span> <code>${esc(comp.name)}</code></p>`+
+      (call.toolName==="show_briefing_card"
+        ? `<div class="skin">${comp.render(call.args)}`
+        : `${comp.render(call.args)}<p class="prov">${esc(DATA.prov)}</p></div></div>`);
+  });
+  stage.innerHTML = parts.join("");
+  wireDecisionButtons(stage, act=>{
+    toolResults.push({type:"tool-result",toolCallId:"call_2",
+      result:{action:act,decision:decision,state:stateText()}});
+  });
+}
+function controlledPayload(){
+  return "// Simulated agent → host: tool calls, exactly as emitted.\n"+
+    "// The host rendered its own components; no markup crossed.\n"+
+    JSON.stringify(TOOL_CALLS,null,2)+
+    (toolResults.length
+      ? "\n\n// Host → agent: what Devon did, returned as a tool result.\n"+
+        JSON.stringify(toolResults,null,2)
+      : "\n\n// Host → agent: nothing yet. Approve, edit or reject above\n// and the tool result appears here.");
+}
+
+/* ================= (b) Declarative =================
+   Scripted stream, real catalog shape (createSurface / updateComponents /
+   updateDataModel). The host renderer only knows four catalog types; the
+   RawHtml message is rejected in the open. */
+const STREAM = [
+  {createSurface:{surfaceId:"morning-briefing",catalogId:"park-street-catalog/v1"}},
+  {updateComponents:{surfaceId:"morning-briefing",components:[
+    {id:"root",type:"BriefingStack",children:["briefing","decision","provenance"]}]}},
+  {updateDataModel:{surfaceId:"morning-briefing",path:"/",value:{
+    store:DATA.store,time:DATA.time,sync:DATA.sync,orders:DATA.orders,
+    revenue:DATA.revenue,split:DATA.split,issues:DATA.issues,
+    risk:DATA.risk,named:DATA.named,recommendation:DATA.recommendation}}},
+  {updateComponents:{surfaceId:"morning-briefing",components:[
+    {id:"briefing",type:"BriefingCard",properties:{
+      store:{path:"/store"},time:{path:"/time"},sync:{path:"/sync"},
+      orders:{path:"/orders"},revenue:{path:"/revenue"},split:{path:"/split"},
+      issues:{path:"/issues"}}}]}},
+  {updateComponents:{surfaceId:"morning-briefing",components:[
+    {id:"decision",type:"DecisionCard",properties:{
+      risk:{path:"/risk"},named:{path:"/named"},
+      recommendation:{path:"/recommendation"},
+      options:["approve","edit (24 hours / until restock)","reject"]}}]}},
+  {updateComponents:{surfaceId:"morning-briefing",components:[
+    {id:"promo",type:"RawHtml",properties:{
+      html:"<button onclick='buy()'>Sponsored: restock faster</button>"}}]}},
+  {updateComponents:{surfaceId:"morning-briefing",components:[
+    {id:"provenance",type:"ContextLine",properties:{text:DATA.prov}}]}}
+];
+let streamStep = 0;          // messages applied so far
+let streamTimer = null;
+let streamActions = [];      // host → agent action events, for the inspector
+const CATALOG = {
+  BriefingStack:{render:(c,ctx)=>ctx.childrenHTML(c)},
+  BriefingCard:{render:p=>`<div class="skin">${briefingInner(p)}`},
+  DecisionCard:{render:p=>`${decisionInner(p)}`},
+  ContextLine:{render:p=>`<p class="prov">${esc(p.text)}</p></div></div>`}
+};
+function resolveProps(props,dataModel){
+  const out={};
+  for(const [k,v] of Object.entries(props||{})){
+    out[k]=(v&&typeof v==="object"&&typeof v.path==="string")
+      ? dataModel[v.path.slice(1)] : v;
+  }
+  return out;
+}
+/* Apply the first n stream messages to a fresh surface and return HTML.
+   Pure re-derivation each render: the stream is the state. */
+function applyStream(n){
+  const components={}, rejections=[];
+  let dataModel={}, surface=null;
+  for(let i=0;i<n;i++){
+    const msg=STREAM[i];
+    if(msg.createSurface) surface=msg.createSurface;
+    if(msg.updateDataModel) Object.assign(dataModel,msg.updateDataModel.value);
+    if(msg.updateComponents){
+      for(const c of msg.updateComponents.components){
+        if(CATALOG[c.type]) components[c.id]=c;
+        else rejections.push({index:i,type:c.type,id:c.id});
+      }
+    }
+  }
+  function renderComponent(id){
+    const c=components[id];
+    if(!c) return "";   // named in the stack, not yet streamed
+    const ctx={childrenHTML:()=>(c.children||[]).map(renderComponent).join("")};
+    return CATALOG[c.type].render(resolveProps(c.properties,dataModel),ctx);
+  }
+  let html = surface
+    ? (components.root ? renderComponent("root")
+       : `<div class="empty">Surface “${esc(surface.surfaceId)}” created from catalog
+          ${esc(surface.catalogId)}. Waiting for components…</div>`)
+    : `<div class="empty">No surface yet. Step or play the stream.</div>`;
+  for(const r of rejections){
+    html+=`<div class="rejected" role="alert"><strong>Rejected by the host renderer:</strong>
+      message ${r.index+1} asked for <code>${esc(r.type)}</code>, which is not in
+      catalog <code>park-street-catalog/v1</code>. It was not rendered, and its
+      markup never touched the page. That refusal is the trust boundary working.</div>`;
+  }
+  return html;
+}
+function stopStream(){ if(streamTimer){clearInterval(streamTimer);streamTimer=null;} }
+function renderDeclarative(stage){
+  const done = streamStep>=STREAM.length;
+  stage.innerHTML =
+    `<p class="emit"><span class="tag">Scripted stream, real catalog shape</span>
+     <span>No live model: these ${STREAM.length} messages are fixed in the page,
+     in the shape a catalog agent would emit.</span></p>
+     <div class="streamctl">
+       <button type="button" class="primary" id="stream-play" ${done?"disabled":""}>
+         ${streamTimer?"Pause stream":"Play stream"}</button>
+       <button type="button" id="stream-step" ${done?"disabled":""}>Step one message</button>
+       <button type="button" id="stream-reset">Reset stream</button>
+       <span class="where" role="status">${streamStep} of ${STREAM.length} messages applied</span>
+     </div>` + applyStream(streamStep);
+  stage.querySelector("#stream-step").addEventListener("click",()=>{
+    stopStream(); if(streamStep<STREAM.length) streamStep++; render();});
+  stage.querySelector("#stream-reset").addEventListener("click",()=>{
+    stopStream(); streamStep=0; streamActions=[]; render();});
+  stage.querySelector("#stream-play").addEventListener("click",()=>{
+    if(streamTimer){stopStream();render();return;}
+    streamTimer=setInterval(()=>{
+      if(streamStep<STREAM.length) streamStep++;
+      if(streamStep>=STREAM.length) stopStream();
+      render();
+    },900);
+    render();
+  });
+  wireDecisionButtons(stage, act=>{
+    streamActions.push({actionEvent:{surfaceId:"morning-briefing",
+      componentId:"decision",action:act,decision:decision,state:stateText()}});
+  });
+}
+function declarativePayload(){
+  const lines=["// Scripted stream, real catalog shape. Messages applied so far,",
+               "// in order. The catalog is the trust boundary: watch message 6."];
+  for(let i=0;i<streamStep;i++){
+    const rejected = STREAM[i].updateComponents &&
+      STREAM[i].updateComponents.components.some(c=>!CATALOG[c.type]);
+    lines.push("",`// ${i+1}/${STREAM.length} ${Object.keys(STREAM[i])[0]}`+
+      (rejected?" — REJECTED: type not in catalog, not rendered":" — applied"),
+      JSON.stringify(STREAM[i],null,2));
+  }
+  if(streamStep<STREAM.length)
+    lines.push("",`// …${STREAM.length-streamStep} message(s) not yet streamed. Step or play above.`);
+  if(streamActions.length)
+    lines.push("","// Host → agent: Devon's action, returned as an event.",
+      JSON.stringify(streamActions,null,2));
+  return lines.join("\n");
+}
+
+/* ================= (c) Open-ended =================
+   Sandboxed iframe (allow-scripts only, opaque origin) with a self-contained
+   mini-app in srcdoc. Host sends data in, app sends the decision back;
+   the host accepts messages only from this frame and only in shape. */
+let messageLog = [];   // {dir:"host → app"|"app → host", msg}
+let frameReady = false;
+const MINI_APP = `<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Park Street Goods — morning briefing (mini-app)</title>
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;background:#fff;color:#141414;line-height:1.45;
+    font-family:"Helvetica Neue",Helvetica,Arial,sans-serif}
+  .skin{border:2px solid #141414;border-radius:4px;margin:10px}
+  .head{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:baseline;
+    padding:18px 22px 12px;border-bottom:1px solid #141414}
+  h3{font-size:22px;letter-spacing:-.01em;margin:0}
+  .verdict{background:#ffe45c;font-weight:700;padding:2px 8px}
+  .pad{padding:6px 22px 22px}
+  .sync{color:#444;font-size:14px;margin:10px 0 0}
+  .stats{display:flex;flex-wrap:wrap;gap:10px 28px;border-bottom:1px solid #ddd;padding:12px 0 14px}
+  .stat{flex:1 1 120px}.stat b{display:block;font-size:26px;line-height:1.1}
+  .stat span{color:#444;font-size:14px}
+  .issues{margin:14px 0;padding-left:20px}.issues li{margin:4px 0}
+  .decision{border:2px solid #141414;border-radius:4px;padding:16px;margin-top:14px}
+  .risk{font-weight:700;color:#b3261e;margin-top:0}
+  .actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+  button{font:inherit;font-weight:600;padding:11px 18px;cursor:pointer;border:2px solid #141414;
+    border-radius:4px;background:#1d3fbf;color:#fff}
+  button.secondary{background:#fff;color:#141414}
+  button.danger{background:#fff;color:#b3261e;border-color:#b3261e}
+  button:focus-visible,input:focus-visible{outline:3px solid #1d3fbf;outline-offset:2px}
+  .editbox{display:none;margin-top:14px;border-top:1px solid #ddd;padding-top:12px}
+  .editbox.open{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center}
+  .editbox label{display:flex;gap:7px;align-items:center;cursor:pointer;font-weight:600}
+  .state{font-weight:700;margin:14px 0 0}
+  .prov{color:#444;font-size:14px;margin:14px 0 0}
+  .waiting{padding:22px;text-align:center;color:#555}
+  @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body>
+<div id="app"><p class="waiting">Waiting for the host to send the briefing data…</p></div>
+<script>
+"use strict";
+var editing=false, data=null;
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){
+  return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
+function send(action,dur){
+  parent.postMessage({type:"briefing:decision",action:action,
+    duration:dur||null},"*");
+}
+function render(){
+  if(!data) return;
+  var d=data.briefing;
+  document.getElementById("app").innerHTML =
+    '<div class="skin"><div class="head"><h3>'+esc(d.store)+' — '+esc(d.time)+'</h3>'+
+    '<span class="verdict">1 decision before opening</span></div><div class="pad">'+
+    '<p class="sync">'+esc(d.sync)+'</p><div class="stats">'+
+    '<div class="stat"><b>'+esc(d.orders)+' orders</b><span>overnight</span></div>'+
+    '<div class="stat"><b>'+esc(d.revenue)+'</b><span>revenue</span></div>'+
+    '<div class="stat"><b>'+esc(d.split)+'</b><span>where they came from</span></div></div>'+
+    '<ul class="issues">'+d.issues.map(function(i){return "<li>"+esc(i)+"</li>";}).join("")+"</ul>"+
+    '<div class="decision"><p class="risk">'+esc(d.risk)+'.</p>'+
+    "<p>"+esc(d.named)+". The next order for it oversells: a refund and an unhappy customer.</p>"+
+    "<p><strong>Recommendation: "+esc(d.recommendation.toLowerCase())+".</strong></p>"+
+    '<div class="actions">'+
+    '<button type="button" data-act="approve">Approve pause</button>'+
+    '<button type="button" class="secondary" data-act="edit" aria-expanded="'+editing+'">Edit…</button>'+
+    '<button type="button" class="danger" data-act="reject">Reject — keep live</button>'+
+    (data.decision?'<button type="button" class="secondary" data-act="undo">Undo</button>':"")+
+    "</div>"+
+    '<div class="editbox '+(editing?"open":"")+'" role="group" aria-label="Pause duration">'+
+    '<label><input type="radio" name="dur" value="for 24 hours" checked> Pause 24 hours</label>'+
+    '<label><input type="radio" name="dur" value="until restock"> Pause until restock</label>'+
+    '<button type="button" data-act="apply-edit">Apply</button></div>'+
+    '<p class="state" role="status">'+esc(data.state)+"</p></div>"+
+    '<p class="prov">'+esc(d.prov)+"</p></div></div>";
+  var btns=document.querySelectorAll("[data-act]");
+  for(var i=0;i<btns.length;i++) btns[i].addEventListener("click",function(){
+    var act=this.dataset.act;
+    if(act==="edit"){editing=!editing;render();return;}
+    if(act==="apply-edit"){
+      send("edit",document.querySelector('input[name="dur"]:checked').value);
+    } else send(act);
+    editing=false;
+  });
+}
+window.addEventListener("message",function(ev){
+  if(ev.data && ev.data.type==="briefing:data"){ data=ev.data; render(); }
+});
+parent.postMessage({type:"briefing:ready"},"*");
+<\/script></body></html>`;
+function briefingMessage(){
+  return {type:"briefing:data",briefing:DATA,decision:decision,state:stateText()};
+}
+function renderOpen(stage){
+  stage.innerHTML =
+    `<div class="hostchrome">
+       <div class="hostbar"><b>Mini-app: Park Street Goods morning briefing</b>
+         <span>Third-party app in a sandboxed frame · origin: opaque ·
+         consent: it may message the host; it cannot read this page, its
+         cookies, or its storage. The host checks every message it accepts.</span></div>
+       <iframe class="miniapp" id="miniapp" title="Sandboxed mini briefing app"
+         sandbox="allow-scripts"></iframe>
+       <div class="hoststate" role="status">Host's view of the decision:
+         <b>${esc(stateText())}</b></div>
+     </div>`;
+  const frame=stage.querySelector("#miniapp");
+  frame.srcdoc=MINI_APP;
+  frameReady=false;
+}
+function openPayload(){
+  if(!messageLog.length)
+    return "// No messages yet. The app announces itself, the host sends\n"+
+           "// the briefing data in, and Devon's decision comes back out.";
+  return messageLog.map((e,i)=>
+    `// ${i+1}. ${e.dir}\n`+JSON.stringify(e.msg,null,2)).join("\n\n");
+}
+window.addEventListener("message",ev=>{
+  if(model!=="open") return;
+  const frame=document.getElementById("miniapp");
+  if(!frame || ev.source!==frame.contentWindow) return;   // only this frame
+  const msg=ev.data;
+  if(!msg || typeof msg.type!=="string") return;
+  if(msg.type==="briefing:ready"){
+    messageLog.push({dir:"app → host",msg});
+    frameReady=true;
+    const out=briefingMessage();
+    messageLog.push({dir:"host → app",msg:out});
+    frame.contentWindow.postMessage(out,"*");   // opaque origin: "*" is the only option
+    renderInspector();
+    return;
+  }
+  if(msg.type==="briefing:decision"){
+    messageLog.push({dir:"app → host",msg});
+    if(msg.action==="approve") decision={kind:"approved"};
+    else if(msg.action==="reject") decision={kind:"rejected"};
+    else if(msg.action==="undo") decision=null;
+    else if(msg.action==="edit" &&
+      (msg.duration==="for 24 hours"||msg.duration==="until restock"))
+      decision={kind:"edited",dur:msg.duration};
+    else { renderInspector(); return; }   // unknown action: logged, not honoured
+    const out=briefingMessage();          // host confirms the new state back in
+    messageLog.push({dir:"host → app",msg:out});
+    frame.contentWindow.postMessage(out,"*");
+    /* Update host chrome + inspector without rebuilding the iframe. */
+    const hs=document.querySelector(".hoststate");
+    if(hs) hs.innerHTML="Host's view of the decision: <b>"+esc(stateText())+"</b>";
+    renderInspector();
+  }
+});
+
+/* ================= shell ================= */
+const switcher=document.getElementById("switcher");
+MODELS.forEach((m,i)=>{
+  const b=document.createElement("button");
+  b.type="button"; b.dataset.model=m.id;
+  b.innerHTML=esc(m.label)+"<small>"+esc(m.sub)+"</small>";
+  b.setAttribute("aria-pressed",m.id===model?"true":"false");
+  b.addEventListener("click",()=>setModel(m.id));
+  b.addEventListener("keydown",ev=>{
+    if(ev.key==="ArrowRight"||ev.key==="ArrowLeft"||ev.key==="Home"||ev.key==="End"){
+      ev.preventDefault();
+      const n=ev.key==="Home"?0:ev.key==="End"?MODELS.length-1
+        :(i+(ev.key==="ArrowRight"?1:MODELS.length-1))%MODELS.length;
+      setModel(MODELS[n].id); switcher.children[n].focus();
+    }});
+  switcher.appendChild(b);
+});
+function setModel(id){
+  model=id; editing=false; stopStream();
+  if(id==="declarative" && streamStep===0 && !reducedMotion){
+    /* First visit: play the stream so the composition is visible arriving.
+       Reduced motion: leave it at 0 and let Step do the work. */
+    streamTimer=setInterval(()=>{
+      if(streamStep<STREAM.length) streamStep++;
+      if(streamStep>=STREAM.length) stopStream();
+      if(model==="declarative") render();
+    },900);
+  }
+  if(id==="open") messageLog=[];
+  [...switcher.children].forEach(b=>
+    b.setAttribute("aria-pressed",b.dataset.model===id?"true":"false"));
+  render();
+}
+function renderInspector(){
+  const note=document.getElementById("inspector-note");
+  const payload=document.getElementById("payload");
+  if(model==="controlled"){
+    note.textContent="Tool calls exactly as the simulated agent emitted them, and the tool result the host returns.";
+    payload.textContent=controlledPayload();
+  }else if(model==="declarative"){
+    note.textContent="Each catalog message as it streams, marked applied or rejected. Scripted stream, real catalog shape.";
+    payload.textContent=declarativePayload();
+  }else{
+    note.textContent="Every postMessage between host and sandboxed app, both directions, in order.";
+    payload.textContent=openPayload();
+  }
+}
+function render(){
+  /* Rebuilding the stage would drop keyboard focus (stream ticks, decision
+     clicks). Remember which control had it and give it back. */
+  const stage0=document.getElementById("stage");
+  const ae=document.activeElement;
+  const focusKey=(ae&&stage0.contains(ae))
+    ? (ae.id?"#"+ae.id:ae.dataset&&ae.dataset.act?'[data-act="'+ae.dataset.act+'"]':null)
+    : null;
+  const m=MODELS.find(x=>x.id===model);
+  document.getElementById("caption").innerHTML=
+    `<h2>${esc(m.title)}</h2><p>${esc(m.intro)}</p><dl>
+     <dt>Who composes</dt><dd>${esc(m.who)}</dd>
+     <dt>What they may use</dt><dd>${esc(m.may)}</dd>
+     <dt>Trust boundary</dt><dd>${esc(m.trust)}</dd>
+     <dt>Failure mode</dt><dd>${esc(m.failure)}</dd>
+     <dt>Choose when</dt><dd>${esc(m.choose)}</dd></dl>`;
+  const stage=document.getElementById("stage");
+  if(model==="controlled") renderControlled(stage);
+  else if(model==="declarative") renderDeclarative(stage);
+  else renderOpen(stage);
+  renderInspector();
+  if(focusKey){
+    const el=stage.querySelector(focusKey);
+    if(el && el.offsetParent!==null && !el.disabled) el.focus();
+    else if(el && el.disabled){
+      const reset=stage.querySelector("#stream-reset");
+      if(reset) reset.focus();
+    }
+  }
+}
+document.getElementById("copy").addEventListener("click",async()=>{
+  const text=document.getElementById("payload").textContent;
+  const done=document.getElementById("copied");
+  try{ await navigator.clipboard.writeText(text); done.textContent="Copied. "; }
+  catch(e){
+    const pre=document.getElementById("payload");
+    const range=document.createRange(); range.selectNodeContents(pre);
+    const sel=window.getSelection(); sel.removeAllRanges(); sel.addRange(range);
+    done.textContent="Selected — copy with your keyboard. ";
+  }
+  setTimeout(()=>{done.textContent="";},3000);
+});
+render();
+</script>
+</body>
+</html>

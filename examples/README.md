@@ -1,8 +1,45 @@
 # Examples
 
-One use case, built several ways, so the comparison is about the approach rather than the content.
+Four locked samples, built several ways, so the comparison is about the
+approach rather than the content. Why four, and what other front-end types
+exist: [docs/sample-types.md](../docs/sample-types.md). In short: dashboard
+tests decide, AI chat tests delegate/approve, product story tests desire,
+mobile app tests habit/identity. One sample alone over-claims.
 
-**The brief:** "Plan a 3-day Lisbon trip under €900 — flights, hotel, day plan — and let me approve the booking." It exercises comparison, forms, a budget, a map/chart moment and an approval surface, which is most of what generative UI has to handle.
+**Example 0 — [Era gallery](era-gallery/).** The locked
+[sample statement](era-gallery/SAMPLE-STATEMENT.md) — a small-business
+morning briefing with one approve/edit/reject decision — rendered in six
+design eras, from skeuomorphic texture to the undirected AI default to
+directed modern. Axis A (skin/defaults).
+
+**Example 1 — [Product story](product-story/).** The locked
+[sample statement](product-story/SAMPLE-STATEMENT.md) — fictional Northlight
+Buds earbuds, $149, three features with real numbers, one configure-and-buy
+decision — rendered in the same six eras. The AI default's home turf, which
+makes it the harder test of the convergence claim.
+
+**Example 2 — [AI chat](ai-chat/).** The same Devon decision as Example 0,
+handled conversationally: "What needs me this morning?" Six chat treatments,
+from 2011 messenger bubbles to a directed approval surface in the thread.
+Same statement, different surface — so surface is the only variable.
+
+**Example 3 — [Mobile app](mobile-app/).** Fictional photo app Framely:
+six locked posts, stories, like/save/create/profile tasks, six era
+treatments inside a phone frame.
+
+**Axis B — [Control models](control-models/).** The Devon statement in the
+directed skin through three control models — controlled components,
+declarative A2UI-style catalog (scripted stream, labelled), sandboxed
+mini-app — each with a payload inspector. Who composes, what they may use,
+where the trust boundary sits.
+
+Blind scoring: first pass (structure packs)
+[BLIND-SCORES-2026-12-28.md](BLIND-SCORES-2026-12-28.md); screenshot pass
+all four samples + control models
+[BLIND-SCORES-SCREENSHOTS-2026-12-28.md](BLIND-SCORES-SCREENSHOTS-2026-12-28.md),
+screenshots in [screenshots/](screenshots/) under blind IDs.
+
+**The original brief:** "Plan a 3-day Lisbon trip under €900 — flights, hotel, day plan — and let me approve the booking." It exercises comparison, forms, a budget, a map/chart moment and an approval surface, which is most of what generative UI has to handle. The dashboard statement above supersedes it for the first builds because the demo, data and A2UI comparison already exist; the Lisbon brief remains a good second use case.
 
 | # | Approach | What it proves | Status |
 |---|---|---|---|

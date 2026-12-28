@@ -1,0 +1,164 @@
+[
+ {
+  "id": "dashboard-A",
+  "sample": "dashboard",
+  "variant_index": 3,
+  "switcher_label": "AI default undirected · deliberate"
+ },
+ {
+  "id": "dashboard-B",
+  "sample": "dashboard",
+  "variant_index": 5,
+  "switcher_label": "Directed decisions made"
+ },
+ {
+  "id": "dashboard-C",
+  "sample": "dashboard",
+  "variant_index": 4,
+  "switcher_label": "Over-correction ~2026 · cream/serif"
+ },
+ {
+  "id": "dashboard-D",
+  "sample": "dashboard",
+  "variant_index": 0,
+  "switcher_label": "Texture ~2011 · skeuomorphic"
+ },
+ {
+  "id": "dashboard-E",
+  "sample": "dashboard",
+  "variant_index": 1,
+  "switcher_label": "Flat system ~2015 · Material"
+ },
+ {
+  "id": "dashboard-F",
+  "sample": "dashboard",
+  "variant_index": 2,
+  "switcher_label": "SaaS dark ~2021 · Linear look"
+ },
+ {
+  "id": "product-A",
+  "sample": "product",
+  "variant_index": 3,
+  "switcher_label": "AI default undirected · deliberate"
+ },
+ {
+  "id": "product-B",
+  "sample": "product",
+  "variant_index": 5,
+  "switcher_label": "Directed decisions made"
+ },
+ {
+  "id": "product-C",
+  "sample": "product",
+  "variant_index": 1,
+  "switcher_label": "Flat system ~2015 · Material"
+ },
+ {
+  "id": "product-D",
+  "sample": "product",
+  "variant_index": 4,
+  "switcher_label": "Over-correction ~2026 · cream/serif"
+ },
+ {
+  "id": "product-E",
+  "sample": "product",
+  "variant_index": 2,
+  "switcher_label": "SaaS dark ~2021 · Linear look"
+ },
+ {
+  "id": "product-F",
+  "sample": "product",
+  "variant_index": 0,
+  "switcher_label": "Texture ~2011 · skeuomorphic"
+ },
+ {
+  "id": "chat-A",
+  "sample": "chat",
+  "variant_index": 4,
+  "switcher_label": "Over-correction ~2026 · cream/serif chat"
+ },
+ {
+  "id": "chat-B",
+  "sample": "chat",
+  "variant_index": 5,
+  "switcher_label": "Directed decisions made"
+ },
+ {
+  "id": "chat-C",
+  "sample": "chat",
+  "variant_index": 2,
+  "switcher_label": "SaaS dark ~2021 · command + panel"
+ },
+ {
+  "id": "chat-D",
+  "sample": "chat",
+  "variant_index": 3,
+  "switcher_label": "AI default undirected · deliberate"
+ },
+ {
+  "id": "chat-E",
+  "sample": "chat",
+  "variant_index": 1,
+  "switcher_label": "Flat system ~2015 · Material chat"
+ },
+ {
+  "id": "chat-F",
+  "sample": "chat",
+  "variant_index": 0,
+  "switcher_label": "Texture ~2011 · skeuomorphic messenger"
+ },
+ {
+  "id": "mobile-A",
+  "sample": "mobile",
+  "variant_index": 5,
+  "switcher_label": "Directed decisions made"
+ },
+ {
+  "id": "mobile-B",
+  "sample": "mobile",
+  "variant_index": 4,
+  "switcher_label": "Over-correction ~2026 · cream/serif"
+ },
+ {
+  "id": "mobile-C",
+  "sample": "mobile",
+  "variant_index": 2,
+  "switcher_label": "Dark glass ~2021 · SaaS look, on a phone"
+ },
+ {
+  "id": "mobile-D",
+  "sample": "mobile",
+  "variant_index": 3,
+  "switcher_label": "AI default undirected · deliberate"
+ },
+ {
+  "id": "mobile-E",
+  "sample": "mobile",
+  "variant_index": 0,
+  "switcher_label": "Texture ~2011 · skeuomorphic"
+ },
+ {
+  "id": "mobile-F",
+  "sample": "mobile",
+  "variant_index": 1,
+  "switcher_label": "Flat system ~2015 · iOS 7 / Material"
+ },
+ {
+  "id": "control-A",
+  "sample": "control",
+  "variant_index": 1,
+  "switcher_label": "Declarative agent describes, host renders"
+ },
+ {
+  "id": "control-B",
+  "sample": "control",
+  "variant_index": 0,
+  "switcher_label": "Controlled agent picks your components"
+ },
+ {
+  "id": "control-C",
+  "sample": "control",
+  "variant_index": 2,
+  "switcher_label": "Open-ended a mini-app in a sandbox"
+ }
+]

@@ -127,16 +127,29 @@ Full list with dates and one-line takeaways: [docs/reading.md](docs/reading.md).
 
 ## Examples in this repo
 
-The plan is one use case rendered several ways, so the differences are about the approach and not the content: plan a 3-day trip under a budget — flights, hotel, day plan, approve the booking.
+Four locked samples — one per job a front end does — each rendered in six
+design eras, so differences are about the approach, not the content.
+Why four, and what each measures: [docs/sample-types.md](docs/sample-types.md).
 
-1. Fixed UI with a chat sidebar (the quality ceiling, and its build cost)
-2. A2UI with a small custom catalog and a visible message inspector
-3. CopilotKit / AG-UI controlled components with shared state
-4. An MCP Apps widget in a mock host
-5. Model-generated code, undirected vs directed by a `DESIGN.md`
-6. json-render, to feel the framework-vs-protocol difference
+- **Dashboard — decide:** [era gallery](examples/era-gallery/) — a
+  small-business morning briefing, one approve/edit/reject decision.
+- **AI chat — delegate / approve:** [ai chat](examples/ai-chat/) — the same
+  decision handled conversationally.
+- **Product story — desire:** [product story](examples/product-story/) — a
+  fictional pair of earbuds, one configure-and-buy decision.
+- **Mobile app — habit / identity:** [mobile app](examples/mobile-app/) — a
+  fictional photo app, like/save/create/profile tasks in a phone frame.
 
-Each scored against the same rubric — *Composed or Converged?* — in [docs/rubric.md](docs/rubric.md). Status and build notes: [examples/README.md](examples/README.md).
+Then Axis B, who composes: [control models](examples/control-models/) —
+the same briefing through controlled components, a declarative A2UI-style
+catalog, and a sandboxed mini-app, each with a payload inspector showing
+exactly what crossed the boundary.
+
+Blind scoring (labels stripped, randomised, screenshots):
+[examples/BLIND-SCORES-2026-12-28.md](examples/BLIND-SCORES-2026-12-28.md)
+and [examples/BLIND-SCORES-SCREENSHOTS-2026-12-28.md](examples/BLIND-SCORES-SCREENSHOTS-2026-12-28.md).
+Rubric: *Composed or Converged?* in [docs/rubric.md](docs/rubric.md).
+Status and build notes: [examples/README.md](examples/README.md).
 
 ## Contributing
 

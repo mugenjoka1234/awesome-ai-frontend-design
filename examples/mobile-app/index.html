@@ -1,0 +1,682 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Same feed, six ages — mobile app</title>
+<style>
+  :root{--ink:#111;--paper:#fff;--cobalt:#1d3fbf;--rule:#111;--muted:#555}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--paper);color:var(--ink);
+    font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;line-height:1.45}
+  header,main,footer{max-width:880px;margin:0 auto;padding:0 20px}
+  header{padding-top:36px;border-bottom:3px solid var(--rule);padding-bottom:18px}
+  .kicker{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--cobalt);font-weight:700}
+  h1{font-size:clamp(28px,5vw,44px);line-height:1.05;margin:8px 0 10px;letter-spacing:-.02em}
+  .lede{max-width:62ch;color:#222;margin:0}
+  .lede b{background:#ffe45c;padding:0 3px}
+  .tryit{max-width:62ch;margin:12px 0 0;font-size:15px}
+  nav.switcher{display:flex;flex-wrap:wrap;gap:0;margin:22px 0 0;border:2px solid var(--rule)}
+  nav.switcher button{flex:1 1 30%;appearance:none;background:#fff;border:0;border-right:1px solid #ccc;
+    border-bottom:1px solid #ccc;padding:10px 8px;font:inherit;font-size:13px;font-weight:600;cursor:pointer;text-align:left}
+  nav.switcher button small{display:block;font-weight:400;color:var(--muted)}
+  nav.switcher button[aria-pressed="true"]{background:var(--ink);color:#fff}
+  nav.switcher button[aria-pressed="true"] small{color:#ddd}
+  nav.switcher button:focus-visible,.stage button:focus-visible,.stage textarea:focus-visible,
+  .stage .view:focus-visible{outline:3px solid var(--cobalt);outline-offset:2px}
+  .caption{border-left:4px solid var(--cobalt);padding:4px 0 4px 14px;margin:20px 0}
+  .caption h2{margin:0 0 4px;font-size:20px}
+  .caption p{margin:3px 0;max-width:68ch}
+  .caption .tell{color:var(--cobalt);font-weight:600}
+  .stage{margin:0 0 28px}
+  footer{border-top:1px solid #ccc;padding:16px 20px 40px;color:var(--muted);font-size:14px}
+
+  /* ---------- phone frame + shared app skeleton ---------- */
+  .phone{width:min(380px,100%);margin:0 auto;background:#141414;border-radius:46px;padding:11px;
+    box-shadow:0 18px 44px rgba(0,0,0,.32),inset 0 0 0 2px #333}
+  .screen{border-radius:36px;overflow:hidden;display:flex;flex-direction:column;
+    height:min(740px,88vh);min-height:540px;background:#fff;color:#111;position:relative;
+    font-family:"Helvetica Neue",Helvetica,Arial,sans-serif}
+  .statusbar{flex:none;display:flex;justify-content:space-between;align-items:center;
+    padding:12px 24px 4px;font-size:13px;font-weight:700}
+  .statusbar .sicons{display:flex;gap:5px;align-items:center}
+  .statusbar .bars{display:flex;gap:1.5px;align-items:flex-end}
+  .statusbar .bars i{width:3px;background:currentColor;border-radius:1px;display:block}
+  .statusbar .bars i:nth-child(1){height:4px}.statusbar .bars i:nth-child(2){height:6px}
+  .statusbar .bars i:nth-child(3){height:8px}.statusbar .bars i:nth-child(4){height:10px}
+  .statusbar .batt{width:23px;height:11px;border:1.5px solid currentColor;border-radius:3px;position:relative;opacity:.9}
+  .statusbar .batt::before{content:"";position:absolute;inset:1.5px;right:5px;background:currentColor;border-radius:1px}
+  .statusbar .batt::after{content:"";position:absolute;right:-4.5px;top:2.5px;width:2.5px;height:4px;
+    background:currentColor;border-radius:0 2px 2px 0}
+  .appbar{flex:none;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 16px 10px}
+  .logo{font-size:21px;font-weight:800;letter-spacing:-.02em;margin:0}
+  .appbar .who{font-size:12.5px;opacity:.75;text-align:right}
+  .view{flex:1;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+  .tabbar{flex:none;display:flex;align-items:stretch}
+  .tabbar button{flex:1;appearance:none;background:none;border:0;font:inherit;cursor:pointer;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+    min-height:56px;padding:7px 2px 9px;color:inherit;font-size:11px}
+  .tabbar button svg{width:23px;height:23px}
+  .tabbar .emoji-ico{font-size:20px;line-height:1.15}
+
+  /* stories */
+  .stories{display:flex;gap:14px;padding:10px 16px 12px;overflow-x:auto;scrollbar-width:none}
+  .stories::-webkit-scrollbar{display:none}
+  .story{appearance:none;background:none;border:0;font:inherit;cursor:pointer;color:inherit;
+    display:flex;flex-direction:column;align-items:center;gap:4px;padding:2px;flex:none;width:62px}
+  .story .ring{width:56px;height:56px;border-radius:50%;display:grid;place-items:center;padding:3px}
+  .story .face{width:100%;height:100%;border-radius:50%;display:grid;place-items:center;
+    color:#fff;font-weight:800;font-size:19px;text-shadow:0 1px 2px rgba(0,0,0,.35)}
+  .story small{font-size:10.5px;max-width:62px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .story .seen-note{font-size:9.5px;opacity:.65;margin-top:-3px}
+
+  /* posts */
+  .post{padding:6px 0 16px}
+  .post-head{display:flex;align-items:center;gap:10px;padding:8px 16px}
+  .avatar{width:38px;height:38px;border-radius:50%;flex:none;display:grid;place-items:center;
+    color:#fff;font-weight:800;font-size:15px;text-shadow:0 1px 2px rgba(0,0,0,.35)}
+  .post-head .handle{font-weight:700;font-size:14.5px;line-height:1.2}
+  .post-head .meta{font-size:12px;opacity:.68;line-height:1.25}
+  .post-head .badge{margin-left:auto}
+  .tile{aspect-ratio:4/3;margin:2px 0;position:relative;overflow:hidden}
+  .tile .tile-label{display:none;position:absolute;left:12px;bottom:10px;font-size:12px;font-weight:700}
+  .post-actions{display:flex;align-items:center;gap:8px;padding:8px 12px 2px}
+  .act{appearance:none;background:none;border:0;font:inherit;cursor:pointer;color:inherit;
+    display:inline-flex;align-items:center;gap:6px;min-height:44px;min-width:44px;
+    padding:6px 8px;font-size:14px;border-radius:10px}
+  .act svg{width:25px;height:25px;flex:none}
+  .act .count{font-weight:700;font-variant-numeric:tabular-nums}
+  .act .act-label{display:none}
+  .act[aria-pressed="true"] .heart-path{fill:#e0245e;stroke:#e0245e}
+  .act[aria-pressed="true"] .save-path{fill:currentColor}
+  .post-actions .spacer{flex:1}
+  .post-no{display:none;font-size:11px;letter-spacing:.12em}
+  .caption-line{margin:2px 16px 0;font-size:14.5px;line-height:1.4}
+  .caption-line b{margin-right:5px}
+  .gesture-hint{display:none;margin:4px 16px 0;font-size:12px;opacity:.7}
+
+  /* CSS "photos": one tile per locked post, identical in every era */
+  .t1{background:linear-gradient(180deg,#cfd8dc 0%,#90a4ae 42%,#546e7a 43%,#37474f 100%)}
+  .t1::before{content:"";position:absolute;left:16%;bottom:34%;width:52px;height:15px;background:#263238;
+    border-radius:3px 10px 4px 4px;box-shadow:14px -11px 0 -3px #eceff1}
+  .t1::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(178deg,
+    rgba(255,255,255,.16) 0 7px,transparent 7px 20px)}
+  .t2{background:repeating-linear-gradient(90deg,#a1887f 0 46px,#8d6e63 46px 48px),
+    linear-gradient(#bcaaa4,#8d6e63)}
+  .t2::before{content:"";position:absolute;left:12%;right:12%;top:30%;height:14px;background:#5d4037;
+    border-radius:2px;box-shadow:0 52px 0 #6d4c41}
+  .t2::after{content:"";position:absolute;left:20%;top:13%;width:26px;height:44px;background:#ef6c00;
+    border-radius:3px;box-shadow:118px 4px 0 -4px #2e7d32,196px 0 0 -2px #1565c0}
+  .t3{background:linear-gradient(180deg,#fff3e0,#ffcc80 58%,#8d6e63 59%,#6d4c41)}
+  .t3::before{content:"";position:absolute;inset:8% 6% 34%;background:
+    radial-gradient(circle 17px at 14% 62%,#e53935 96%,transparent),
+    radial-gradient(circle 19px at 36% 38%,#fdd835 96%,transparent),
+    radial-gradient(circle 16px at 57% 60%,#ec407a 96%,transparent),
+    radial-gradient(circle 18px at 78% 34%,#fb8c00 96%,transparent),
+    radial-gradient(circle 15px at 93% 62%,#8e24aa 96%,transparent)}
+  .t3::after{content:"";position:absolute;left:6%;right:6%;bottom:16%;height:15%;
+    background:repeating-linear-gradient(90deg,#33691e 0 5px,transparent 5px 22px)}
+  .t4{background:linear-gradient(180deg,#bbdefb 0%,#e3f2fd 34%,#90a4ae 35%,#607d8b 100%)}
+  .t4::before{content:"";position:absolute;inset:30% 0 0;background:
+    linear-gradient(168deg,transparent 46%,#eceff1 47% 52%,transparent 53%),
+    linear-gradient(12deg,transparent 62%,#eceff1 63% 68%,transparent 69%),
+    linear-gradient(168deg,transparent 78%,#eceff1 79% 84%,transparent 85%)}
+  .t4::after{content:"";position:absolute;right:13%;top:9%;width:38px;height:38px;border-radius:50%;
+    background:#fff59d;box-shadow:0 0 26px 10px rgba(255,241,118,.75)}
+  .t5{background:linear-gradient(180deg,#0d1440 0%,#1a237e 55%,#311b92 78%,#12082e)}
+  .t5::before{content:"";position:absolute;left:8%;right:8%;bottom:20%;height:34%;
+    background:linear-gradient(180deg,#ffd54f,#ffb300);border-radius:14px 14px 6px 6px;
+    box-shadow:inset 0 0 0 5px #4a148c}
+  .t5::after{content:"";position:absolute;left:14%;right:14%;bottom:38%;height:13%;
+    background:repeating-linear-gradient(90deg,#fff8e1 0 30px,#4a148c 30px 40px)}
+  .t6{background:linear-gradient(180deg,#efebe9,#d7ccc8)}
+  .t6::before{content:"";position:absolute;inset:12% 10%;background:
+    linear-gradient(#1565c0,#1565c0) 0 0/34% 58% no-repeat,
+    linear-gradient(#e53935,#e53935) 52% 6%/26% 40% no-repeat,
+    linear-gradient(#fdd835,#fdd835) 96% 0/24% 52% no-repeat,
+    linear-gradient(#43a047,#43a047) 8% 100%/30% 34% no-repeat,
+    linear-gradient(#fb8c00,#fb8c00) 88% 100%/34% 30% no-repeat}
+  .av1{background:linear-gradient(140deg,#78909c,#37474f)}
+  .av2{background:linear-gradient(140deg,#a1887f,#5d4037)}
+  .av3{background:linear-gradient(140deg,#ec407a,#ad1457)}
+  .av4{background:linear-gradient(140deg,#42a5f5,#1565c0)}
+  .av5{background:linear-gradient(140deg,#5e35b1,#12082e)}
+  .av6{background:linear-gradient(140deg,#26a69a,#00695c)}
+  .av-me{background:linear-gradient(140deg,#ff7043,#c63f17)}
+
+  /* saved / create / profile */
+  .panel{padding:14px 16px 22px}
+  .panel h3{margin:2px 0 8px;font-size:20px;letter-spacing:-.01em}
+  .panel p{margin:6px 0;font-size:14.5px}
+  .empty{border:1.5px dashed currentColor;border-radius:14px;padding:22px 16px;text-align:center;opacity:.85}
+  .saved-row{display:flex;gap:12px;align-items:center;padding:10px 0}
+  .saved-row .thumb{width:58px;height:58px;flex:none;border-radius:8px;position:relative;overflow:hidden}
+  .saved-row .grow{flex:1;min-width:0}
+  .saved-row .handle{font-weight:700;font-size:14px}
+  .saved-row .cap{font-size:13px;opacity:.75;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .tile-choices{display:flex;gap:10px;margin:12px 0}
+  .tile-choice{appearance:none;border:0;padding:0;cursor:pointer;flex:1;border-radius:12px;
+    overflow:hidden;position:relative;aspect-ratio:1;font:inherit}
+  .tile-choice .tile{position:absolute;inset:0;margin:0;aspect-ratio:auto}
+  .tile-choice .pick{position:absolute;left:8px;bottom:6px;z-index:1;color:#fff;font-size:11.5px;
+    font-weight:700;text-shadow:0 1px 3px rgba(0,0,0,.7)}
+  .panel textarea{width:100%;font:inherit;font-size:15px;padding:11px 12px;border-radius:12px;
+    border:1.5px solid #999;background:transparent;color:inherit;resize:vertical;min-height:74px}
+  .panel .row{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+  .btn{appearance:none;font:inherit;font-weight:700;cursor:pointer;min-height:46px;
+    padding:11px 18px;border-radius:12px;border:1.5px solid currentColor;background:none;color:inherit}
+  .draft-status{font-weight:700;margin-top:14px}
+  .profile-head{display:flex;gap:16px;align-items:center}
+  .profile-head .avatar{width:72px;height:72px;font-size:29px}
+  .profile-head .name{font-size:19px;font-weight:800;line-height:1.2}
+  .profile-head .handle{opacity:.7;font-size:14px}
+  .counts{display:flex;gap:8px;margin:18px 0 6px;text-align:center}
+  .counts .count{flex:1;padding:12px 4px}
+  .counts .n{display:block;font-size:21px;font-weight:800;font-variant-numeric:tabular-nums}
+  .counts .l{font-size:12px;opacity:.7}
+  .session-line{font-size:13.5px;opacity:.85}
+
+  /* ---------- 1 · skeuomorphic ~2011 ---------- */
+  .era-skeuo .screen{background:
+    repeating-linear-gradient(0deg,rgba(255,255,255,.05) 0 2px,transparent 2px 4px),
+    repeating-linear-gradient(90deg,rgba(0,0,0,.07) 0 2px,transparent 2px 4px),
+    linear-gradient(#7d8b99,#5b6a77);color:#1c2733;
+    font-family:"Helvetica Neue",Helvetica,Arial,sans-serif}
+  .era-skeuo .statusbar{color:#fff;text-shadow:0 -1px 1px rgba(0,0,0,.6);
+    background:linear-gradient(rgba(255,255,255,.28),rgba(255,255,255,0) 55%,rgba(0,0,0,.18))}
+  .era-skeuo .appbar{color:#fff;background:linear-gradient(#b8c6d4,#7e93a8 50%,#5f768c 51%,#7b92a9);
+    border-bottom:1px solid #33475c;box-shadow:inset 0 1px 0 rgba(255,255,255,.75),0 1px 3px rgba(0,0,0,.4)}
+  .era-skeuo .logo{text-shadow:0 -1px 1px rgba(0,0,0,.55);font-style:italic}
+  .era-skeuo .stories{margin:12px 12px 2px;border-radius:10px;background:linear-gradient(#fdfaf2,#efe6d0);
+    box-shadow:inset 0 1px 0 #fff,0 2px 5px rgba(0,0,0,.35)}
+  .era-skeuo .story .ring{background:linear-gradient(#fdfdfd,#c9c9c9);
+    box-shadow:0 1px 3px rgba(0,0,0,.45),inset 0 1px 0 #fff}
+  .era-skeuo .story[data-seen="true"] .ring{opacity:.55}
+  .era-skeuo .post{margin:14px 12px;padding:4px 0 14px;border-radius:10px;
+    background:linear-gradient(#fffdf6,#f4ecd9);box-shadow:inset 0 1px 0 #fff,0 3px 7px rgba(0,0,0,.4)}
+  .era-skeuo .tile{margin:4px 12px;border:6px solid #fff;border-radius:3px;
+    box-shadow:0 1px 4px rgba(0,0,0,.4),inset 0 0 0 1px rgba(0,0,0,.25)}
+  .era-skeuo .act{border-radius:9px;border:1px solid #8a7a5c;color:#3d3220;padding:5px 12px;
+    background:linear-gradient(#fffef8,#e8dcc0);box-shadow:inset 0 1px 0 #fff,0 1px 2px rgba(0,0,0,.3)}
+  .era-skeuo .act:active{background:linear-gradient(#d9cba6,#efe4c8)}
+  .era-skeuo .tabbar{color:#e8edf2;border-top:1px solid #222;
+    background:linear-gradient(rgba(255,255,255,.32),rgba(255,255,255,0) 48%,rgba(0,0,0,.25)),
+    linear-gradient(#4c5a68,#232c35);box-shadow:inset 0 1px 0 rgba(255,255,255,.4)}
+  .era-skeuo .tabbar button{position:relative;text-shadow:0 -1px 1px #000}
+  .era-skeuo .tabbar button::before{content:"";position:absolute;inset:5px 8px;border-radius:8px;
+    border:1.5px dashed rgba(255,255,255,.28);pointer-events:none}
+  .era-skeuo .tabbar button[aria-current="page"]{background:rgba(255,255,255,.16)}
+  .era-skeuo .panel{margin:12px;border-radius:10px;background:linear-gradient(#fffdf6,#f4ecd9);
+    box-shadow:inset 0 1px 0 #fff,0 3px 7px rgba(0,0,0,.4)}
+  .era-skeuo .btn{border-radius:20px;border:1px solid #4a6b2a;color:#fff;text-shadow:0 -1px 1px rgba(0,0,0,.4);
+    background:linear-gradient(#a5cf6e,#6da33c 50%,#598c2e 51%,#74ac44);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.7),0 2px 4px rgba(0,0,0,.35)}
+  .era-skeuo .btn.secondary{background:linear-gradient(#c3ccd4,#8496a6);border-color:#54687c}
+  .era-skeuo .counts .count{border-radius:8px;background:linear-gradient(#fff,#ece1c8);
+    box-shadow:inset 0 1px 0 #fff,0 1px 3px rgba(0,0,0,.3)}
+  .era-skeuo .panel textarea{background:#fffdf4;border-color:#b3a37f;
+    box-shadow:inset 0 2px 4px rgba(0,0,0,.18)}
+
+  /* ---------- 2 · flat ~2015 ---------- */
+  .era-flat .screen{background:#fff;color:#212121;font-family:Roboto,"Helvetica Neue",Arial,sans-serif}
+  .era-flat .appbar{border-bottom:1px solid #e0e0e0}
+  .era-flat .logo{font-weight:500;letter-spacing:0}
+  .era-flat .stories{border-bottom:1px solid #eeeeee}
+  .era-flat .story .ring{border:2px solid #1e88e5;padding:2px}
+  .era-flat .story[data-seen="true"] .ring{border-color:#cfd8dc}
+  .era-flat .story[data-seen="true"]{opacity:.62}
+  .era-flat .post{border-bottom:1px solid #eeeeee}
+  .era-flat .act{color:#616161}
+  .era-flat .act[aria-pressed="true"]{color:#1e88e5}
+  .era-flat .act[aria-pressed="true"] .heart-path{fill:#1e88e5;stroke:#1e88e5}
+  .era-flat .tabbar{background:rgba(250,250,250,.82);backdrop-filter:blur(14px);
+    border-top:1px solid rgba(0,0,0,.12);color:#757575}
+  .era-flat .tabbar button[aria-current="page"]{color:#1e88e5}
+  .era-flat .btn{border:0;border-radius:2px;text-transform:uppercase;font-size:13px;letter-spacing:.06em;
+    background:#1e88e5;color:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3)}
+  .era-flat .btn.secondary{background:#fff;color:#1e88e5}
+  .era-flat .counts .count{border-top:2px solid #1e88e5;background:#fafafa}
+  .era-flat .panel textarea{border:0;border-bottom:2px solid #1e88e5;border-radius:0}
+  .era-flat .saved-row{border-bottom:1px solid #eeeeee}
+
+  /* ---------- 3 · dark glass / bento ~2021 ---------- */
+  .era-saas .screen{background:#08090a;color:#e6e6e6;font-family:Inter,"Helvetica Neue",Arial,sans-serif}
+  .era-saas .appbar{border-bottom:1px solid rgba(255,255,255,.08)}
+  .era-saas .logo{background:linear-gradient(#fff,#9a9da3);-webkit-background-clip:text;
+    background-clip:text;color:transparent}
+  .era-saas .view{background:radial-gradient(340px 220px at 50% -40px,rgba(94,106,210,.4),transparent 70%)}
+  .era-saas .story .ring{background:linear-gradient(140deg,#5e6ad2,#26a69a);
+    box-shadow:0 0 14px rgba(94,106,210,.65)}
+  .era-saas .story[data-seen="true"] .ring{background:rgba(255,255,255,.16);box-shadow:none}
+  .era-saas .story[data-seen="true"]{opacity:.6}
+  .era-saas .post{margin:12px;padding:2px 0 12px;border-radius:16px;
+    background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.09);
+    box-shadow:0 10px 30px rgba(0,0,0,.45)}
+  .era-saas .tile{margin:2px 10px;border-radius:12px}
+  .era-saas .act{border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.05);border-radius:999px}
+  .era-saas .tabbar{background:rgba(16,17,19,.82);backdrop-filter:blur(16px);
+    border-top:1px solid rgba(255,255,255,.09);color:#9a9da3}
+  .era-saas .tabbar button[aria-current="page"]{color:#fff}
+  .era-saas .tabbar button[data-tab="create"]{color:#fff}
+  .era-saas .tabbar button[data-tab="create"] svg{background:#5e6ad2;border-radius:9px;padding:3px;
+    box-shadow:0 0 16px rgba(94,106,210,.8)}
+  .era-saas .panel{margin:12px;border-radius:16px;background:rgba(255,255,255,.045);
+    border:1px solid rgba(255,255,255,.09)}
+  .era-saas .btn{border-radius:9px;border:1px solid rgba(255,255,255,.16);background:#5e6ad2;color:#fff}
+  .era-saas .btn.secondary{background:transparent;color:#e6e6e6}
+  .era-saas .counts{gap:10px}
+  .era-saas .counts .count{border-radius:12px;background:rgba(255,255,255,.05);
+    border:1px solid rgba(255,255,255,.09)}
+  .era-saas .panel textarea{border-color:rgba(255,255,255,.2)}
+  .era-saas .saved-row{border-bottom:1px solid rgba(255,255,255,.08)}
+
+  /* ---------- 4 · undirected AI default (deliberate) ---------- */
+  .era-ai .screen{background:linear-gradient(180deg,#eef2ff,#fdf4ff 55%,#fff1f2);color:#1f2430;
+    font-family:Inter,"Helvetica Neue",Arial,sans-serif}
+  .era-ai .appbar{background:linear-gradient(90deg,#4f46e5,#9333ea 55%,#ec4899);color:#fff;
+    margin:8px 10px 0;border-radius:20px;box-shadow:0 10px 24px rgba(147,51,234,.35)}
+  .era-ai .logo{color:#fff}
+  .era-ai .chips{display:flex;gap:8px;padding:12px 16px 0;flex-wrap:wrap}
+  .era-ai .chip{background:#fff;border:1px solid #e0e7ff;color:#4f46e5;border-radius:999px;
+    padding:5px 12px;font-size:12px;font-weight:700;box-shadow:0 4px 12px rgba(99,102,241,.16)}
+  .era-ai .story .ring{background:conic-gradient(from 210deg,#f59e0b,#ec4899,#8b5cf6,#f59e0b)}
+  .era-ai .story[data-seen="true"] .ring{background:#d1d5db}
+  .era-ai .story[data-seen="true"]{opacity:.65}
+  .era-ai .post{margin:14px 12px;padding:2px 0 14px;background:rgba(255,255,255,.96);
+    border:1px solid #e5e7eb;border-radius:24px;box-shadow:0 12px 28px rgba(99,102,241,.16)}
+  .era-ai .tile{margin:2px 12px;border-radius:18px}
+  .era-ai .tile .tile-label{display:block;background:rgba(255,255,255,.92);color:#4f46e5;
+    border-radius:999px;padding:3px 10px}
+  .era-ai .badge{background:linear-gradient(90deg,#6366f1,#ec4899);color:#fff;border-radius:999px;
+    padding:3px 10px;font-size:10.5px;font-weight:800;letter-spacing:.05em}
+  .era-ai .act{background:#eef2ff;border-radius:999px;padding:6px 14px;font-size:15px}
+  .era-ai .act[aria-pressed="true"]{background:linear-gradient(90deg,#6366f1,#ec4899);color:#fff}
+  .era-ai .tabbar{background:rgba(255,255,255,.92);backdrop-filter:blur(14px);
+    border-top:1px solid #e5e7eb;color:#6b7280}
+  .era-ai .tabbar button[aria-current="page"]{color:#7c3aed;font-weight:700}
+  .era-ai .tabbar button[data-tab="create"] .emoji-ico{background:linear-gradient(135deg,#6366f1,#ec4899);
+    color:#fff;border-radius:50%;width:34px;height:34px;display:grid;place-items:center;
+    box-shadow:0 8px 18px rgba(147,51,234,.45)}
+  .era-ai .panel{margin:12px;background:rgba(255,255,255,.96);border:1px solid #e5e7eb;
+    border-radius:24px;box-shadow:0 12px 28px rgba(99,102,241,.16)}
+  .era-ai .btn{border:0;border-radius:999px;color:#fff;background:linear-gradient(90deg,#6366f1,#a855f7)}
+  .era-ai .btn.secondary{background:#fff;color:#4f46e5;border:1px solid #c7d2fe}
+  .era-ai .counts .count{background:#eef2ff;border-radius:16px}
+  .era-ai .counts .n{background:linear-gradient(90deg,#6366f1,#ec4899);
+    -webkit-background-clip:text;background-clip:text;color:transparent}
+  .era-ai .panel textarea{border-color:#c7d2fe}
+  .era-ai .saved-row{border-bottom:1px solid #eef2ff}
+
+  /* ---------- 5 · cream / serif editorial ---------- */
+  .era-cream .screen{background:#fbf9f5;color:#33302a;font-family:Georgia,"Times New Roman",serif}
+  .era-cream .appbar{border-bottom:1px solid #e7ded2;align-items:baseline}
+  .era-cream .logo{font-weight:400;font-size:25px}
+  .era-cream .logo em{color:#b0552f}
+  .era-cream .who{font-family:ui-monospace,Menlo,monospace;font-size:10.5px;letter-spacing:.14em;
+    text-transform:uppercase;color:#b0552f;opacity:1}
+  .era-cream .stories{border-bottom:1px solid #e7ded2}
+  .era-cream .story .ring{border:1px solid #b0552f;padding:3px}
+  .era-cream .story[data-seen="true"] .ring{border-color:#d8cbb8}
+  .era-cream .story[data-seen="true"]{opacity:.6}
+  .era-cream .story small{font-family:ui-monospace,Menlo,monospace;font-size:9.5px}
+  .era-cream .post{border-bottom:1px solid #e7ded2;padding-bottom:20px}
+  .era-cream .post-head .handle{font-weight:400;font-size:16px}
+  .era-cream .post-head .meta{font-family:ui-monospace,Menlo,monospace;font-size:10.5px;
+    letter-spacing:.1em;text-transform:uppercase;color:#b0552f;opacity:1}
+  .era-cream .tile{margin:6px 34px;border-radius:2px;overflow:visible}
+  .era-cream .tile .tile-label{display:block;left:0;bottom:-24px;color:#b0552f;
+    font-family:ui-monospace,Menlo,monospace;font-weight:400;font-size:10.5px;letter-spacing:.14em;
+    text-transform:uppercase}
+  .era-cream .post-actions{margin-top:26px;padding-left:26px}
+  .era-cream .post-no{display:block;font-family:ui-monospace,Menlo,monospace;color:#b0552f}
+  .era-cream .caption-line{margin:2px 34px 0;font-size:15.5px}
+  .era-cream .tabbar{background:#fbf9f5;border-top:1px solid #e7ded2;color:#8a7f6e}
+  .era-cream .tabbar button{font-family:ui-monospace,Menlo,monospace;font-size:10px;
+    letter-spacing:.12em;text-transform:uppercase}
+  .era-cream .tabbar button[aria-current="page"]{color:#b0552f}
+  .era-cream .panel h3{font-weight:400;font-size:24px}
+  .era-cream .btn{border-radius:999px;border:1px solid #b0552f;background:#b0552f;color:#fbf9f5;
+    font-family:inherit;font-weight:400}
+  .era-cream .btn.secondary{background:transparent;color:#b0552f}
+  .era-cream .counts{border-top:1px solid #e7ded2;border-bottom:1px solid #e7ded2}
+  .era-cream .counts .n{font-weight:400;font-size:24px}
+  .era-cream .panel textarea{border-color:#d8cbb8;font-family:inherit}
+  .era-cream .saved-row{border-bottom:1px solid #e7ded2}
+
+  /* ---------- 6 · directed modern ---------- */
+  .era-directed .screen{background:#fffdf8;color:#16130e}
+  .era-directed .appbar{border-bottom:2.5px solid #16130e;padding-bottom:12px}
+  .era-directed .logo{letter-spacing:-.04em}
+  .era-directed .logo .frame-mark{color:#e63e00}
+  .era-directed .who{font-family:ui-monospace,Menlo,monospace;font-size:11px;opacity:1}
+  .era-directed .stories{border-bottom:1px solid #e3ddd0}
+  .era-directed .story .ring{border:2.5px solid #e63e00;padding:2.5px}
+  .era-directed .story[data-seen="true"] .ring{border-color:#d9d2c2}
+  .era-directed .story[data-seen="true"]{opacity:.62}
+  .era-directed .post{border-bottom:1px solid #e3ddd0}
+  .era-directed .tile{cursor:pointer}
+  .era-directed .tile .tile-label{display:block;background:#16130e;color:#fffdf8;
+    font-family:ui-monospace,Menlo,monospace;font-weight:400;font-size:11px;padding:3px 8px}
+  .era-directed .act{border:1.5px solid #16130e;border-radius:999px;padding:6px 14px;background:#fff}
+  .era-directed .act .act-label{display:inline;font-weight:700}
+  .era-directed .act .count{font-family:ui-monospace,Menlo,monospace}
+  .era-directed .act[aria-pressed="true"]{background:#16130e;color:#fffdf8}
+  .era-directed .act[aria-pressed="true"] .heart-path{fill:#ff6a33;stroke:#ff6a33}
+  .era-directed .gesture-hint{display:block}
+  .era-directed .tabbar{background:#fffdf8;border-top:2.5px solid #16130e;color:#6d675a}
+  .era-directed .tabbar button{font-weight:700}
+  .era-directed .tabbar button[aria-current="page"]{color:#16130e;
+    box-shadow:inset 0 3px 0 #e63e00}
+  .era-directed .tabbar button[data-tab="create"]{color:#fff}
+  .era-directed .tabbar button[data-tab="create"] .create-pill{background:#e63e00;color:#fff;
+    border-radius:999px;padding:7px 16px;display:inline-flex;align-items:center;gap:5px;
+    font-size:13px;font-weight:800;box-shadow:0 4px 12px rgba(230,62,0,.35)}
+  .era-directed .tabbar button[data-tab="create"] svg{width:17px;height:17px}
+  .era-directed .panel h3{letter-spacing:-.02em}
+  .era-directed .btn{border:2px solid #16130e;border-radius:999px;background:#e63e00;color:#fff}
+  .era-directed .btn.secondary{background:#fff;color:#16130e}
+  .era-directed .counts{border:2px solid #16130e;border-radius:14px;overflow:hidden;gap:0}
+  .era-directed .counts .count+.count{border-left:1px solid #e3ddd0}
+  .era-directed .counts .n{font-family:ui-monospace,Menlo,monospace}
+  .era-directed .panel textarea{border:1.5px solid #16130e}
+  .era-directed .tile-choice{outline:2px solid transparent;outline-offset:2px}
+  .era-directed .tile-choice[aria-pressed="true"]{outline-color:#e63e00}
+  .tile-choice[aria-pressed="true"]{box-shadow:0 0 0 3px var(--cobalt)}
+  .era-directed .tile-choice[aria-pressed="true"]{box-shadow:none}
+  .era-directed .saved-row{border-bottom:1px solid #e3ddd0}
+
+  /* era tile framing must not leak into thumbs / draft choices */
+  .screen .saved-row .thumb,.screen .tile-choice .tile{margin:0;border:0}
+  .screen .tile-choice .tile{border-radius:0}
+
+  @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <div class="kicker">Example 2 · Mobile app</div>
+  <h1>Same feed, six ages.</h1>
+  <p class="lede">The dashboard tests whether a person can act; the product story tests
+  whether a page can make someone want a thing. This one tests the app opened fifty
+  times a day: one invented photo app — Framely, six posts, six stories, June's
+  profile — in six design languages.
+  <b>The feed never changes. Only the decisions do.</b>
+  Your likes, saves, seen stories and draft carry across eras.</p>
+  <p class="tryit">Try it in each era: like Mara Voss's trail post, save Cleo March's
+  tulips, start a post of your own, then check June's profile counts.</p>
+  <nav class="switcher" id="switcher" aria-label="Design era"></nav>
+</header>
+<main>
+  <section class="caption" id="caption" aria-live="polite"></section>
+  <section class="stage" id="stage"></section>
+</main>
+<footer>
+  Fictional app, fictional people, fictional counts, CSS-drawn photo tiles — no real
+  app's brand, copy, imagery or trade dress; only the generic feed/stories/tab-bar
+  conventions every photo app shares. Statement and tasks: SAMPLE-STATEMENT.md.
+  Why these samples: docs/sample-types.md. Era 4 is deliberately the undirected
+  default; every other era is a choice someone made.
+</footer>
+<script>
+"use strict";
+const PEOPLE=[
+ {id:"ana", name:"Ana Ruiz",   handle:"ana.walks",  initial:"A", av:"av1"},
+ {id:"ben", name:"Ben Okafor", handle:"ben.builds", initial:"B", av:"av2"},
+ {id:"cleo",name:"Cleo March", handle:"cleo.march", initial:"C", av:"av3"},
+ {id:"mara",name:"Mara Voss",  handle:"mara.voss",  initial:"M", av:"av4"},
+ {id:"theo",name:"Theo Lind",  handle:"theo.lind",  initial:"T", av:"av5"},
+ {id:"ivy", name:"Ivy Park",   handle:"ivy.park",   initial:"I", av:"av6"}
+];
+const POSTS=[
+ {id:"p1",who:"ana", place:"North Pier",      when:"2h", likes:214,tile:"t1",scene:"Harbour fog",
+  caption:"Harbour fog, 6:40 a.m. The ferry knew the way even if we didn't."},
+ {id:"p2",who:"ben", place:"The workshop",    when:"4h", likes:96, tile:"t2",scene:"Oak shelf",
+  caption:"First shelf that doesn't wobble. Oak, patience, one very patient clamp."},
+ {id:"p3",who:"cleo",place:"Saturday market", when:"6h", likes:341,tile:"t3",scene:"Market tulips",
+  caption:"Market tulips, bought for the colour, kept for the argument they start."},
+ {id:"p4",who:"mara",place:"High trail",      when:"9h", likes:512,tile:"t4",scene:"Trail switchbacks",
+  caption:"Trail switchbacks above the tree line. Wind did most of the talking."},
+ {id:"p5",who:"theo",place:"Last tram",       when:"12h",likes:187,tile:"t5",scene:"Night tram",
+  caption:"Night tram, last stop. Everyone asleep except the city."},
+ {id:"p6",who:"ivy", place:"Studio wall",     when:"1d", likes:268,tile:"t6",scene:"Studio wall",
+  caption:"Studio wall, week nine. The blue one finally earns its place."}
+];
+const ME={name:"June Park",handle:"june.frames",bio:"Weekend film, weekday pixels.",
+  posts:86,followers:"1,284",following:312};
+const DRAFT_TILES=[
+ {id:"d1",tile:"t4",label:"Trail light"},
+ {id:"d2",tile:"t3",label:"Market colour"},
+ {id:"d3",tile:"t5",label:"Night tram"}
+];
+const ERAS=[
+ {id:"skeuo",label:"Texture",years:"~2011 · skeuomorphic",
+  title:"An app you could almost hold.",
+  opt:"Optimised for: tangibility on new glass. Linen behind the feed, gloss on the bars, photos as prints with white borders, stitched tab bar.",
+  cost:"Costs: every surface is pretending to be a material, so the feed — the actual content — sits in a frame inside a frame. Charming, and heavy at fifty opens a day.",
+  tell:"Tell to notice: the tab bar is stitched leather; the like button is a bevelled lozenge you press, not tap."},
+ {id:"flat",label:"Flat system",years:"~2015 · iOS 7 / Material",
+  title:"The chrome gets out of the way.",
+  opt:"Optimised for: glanceability. Hairlines, flat icons, translucent tab bar, one blue for everything interactive. The photos finally own the screen.",
+  cost:"Costs: identity. Strip the name off and this is every feed app of its decade — the system is legible precisely because it is nobody's.",
+  tell:"Tell to notice: seen stories fade to grey — flat design's honest state change, no badge required."},
+ {id:"saas",label:"Dark glass",years:"~2021 · SaaS look, on a phone",
+  title:"A dashboard wearing a feed.",
+  opt:"Optimised for: signalling craft — near-black, glow, glass cards, every post a floating tile with its own border and shadow.",
+  cost:"Costs: habit. Cards and margins shrink the photos, the glow competes with them, and a surface built for a desk was pasted onto a thumb.",
+  tell:"Tell to notice: profile counts as bento tiles; the create button glows like a deploy button."},
+ {id:"ai",label:"AI default",years:"undirected · deliberate",
+  title:"Every feed app, averaged.",
+  opt:"Optimised for: the centre of the distribution. Purple-pink gradient, sparkles, chips for moods nobody picked, emoji where an icon system should be.",
+  cost:"Costs: chrome honesty. '✨ AI picks' and a NEW badge on a day-old post report no state at all — and in an app checked fifty times a day, fake state is the fastest way to teach people to ignore real state.",
+  tell:"Tell to notice: ✨, 🔥 Trending, badges on everything, and not one of them means anything."},
+ {id:"cream",label:"Over-correction",years:"~2026 · cream/serif",
+  title:"A magazine that happens to scroll.",
+  opt:"Optimised for: tastefulness. Cream paper, serif handles, mono captions, numbered posts, photos matted like plates in a book.",
+  cost:"Costs: the thumb. Matted photos and quiet type are lovely once and slow at a glance; like and save whisper when habit needs them to speak up.",
+  tell:"Tell to notice: 'No. 04' numbering and mono place labels — editorial furniture on a habitual surface."},
+ {id:"directed",label:"Directed",years:"decisions made",
+  title:"Chrome that only speaks when it's true.",
+  opt:"Optimised for: habit. One signal colour spent on create and unseen stories, labelled Like/Save with honest counts, big thumb targets, double-tap taught in plain words.",
+  cost:"Costs: someone had to decide what each badge means and delete the rest — and keep deciding it every time a new surface wants a dot.",
+  tell:"Tell to notice: the only orange on the screen is where your thumb should go or where something is genuinely unseen."}
+];
+let era="directed", view="feed";
+const liked=new Set(), saved=new Set(), seen=new Set();
+let draft={tile:null,caption:"",savedDraft:false};
+
+const person=id=>PEOPLE.find(p=>p.id===id);
+const post=id=>POSTS.find(p=>p.id===id);
+const likeCount=p=>p.likes+(liked.has(p.id)?1:0);
+
+const ICONS={
+ heart:'<svg viewBox="0 0 24 24" aria-hidden="true"><path class="heart-path" d="M12 20.7C6.4 16.9 3 13.6 3 9.9 3 7.2 5 5 7.6 5c1.7 0 3.3.9 4.4 2.4C13.1 5.9 14.7 5 16.4 5 19 5 21 7.2 21 9.9c0 3.7-3.4 7-9 10.8z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>',
+ save:'<svg viewBox="0 0 24 24" aria-hidden="true"><path class="save-path" d="M6.5 3.5h11V21L12 16.6 6.5 21z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>',
+ home:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11.2 12 4l8 7.2V20a1 1 0 0 1-1 1h-4.6v-6h-4.8v6H5a1 1 0 0 1-1-1z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>',
+ plus:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>',
+ user:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.2" r="3.8" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M4.8 20.4c1.4-3.4 4-5 7.2-5s5.8 1.6 7.2 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>'
+};
+const EMOJI={feed:"🏠",saved:"🔖",create:"➕",profile:"👤",like:"❤️",save:"🔖"};
+
+const switcher=document.getElementById("switcher");
+ERAS.forEach((e,i)=>{
+  const b=document.createElement("button"); b.type="button"; b.dataset.era=e.id;
+  b.innerHTML=e.label+"<small>"+e.years+"</small>";
+  b.setAttribute("aria-pressed",e.id===era?"true":"false");
+  b.addEventListener("click",()=>setEra(e.id));
+  b.addEventListener("keydown",ev=>{
+    if(ev.key==="ArrowRight"||ev.key==="ArrowLeft"){ev.preventDefault();
+      const n=(i+(ev.key==="ArrowRight"?1:ERAS.length-1))%ERAS.length;
+      setEra(ERAS[n].id); switcher.children[n].focus();}});
+  switcher.appendChild(b);
+});
+function setEra(id){era=id;
+  [...switcher.children].forEach(b=>b.setAttribute("aria-pressed",b.dataset.era===id?"true":"false"));
+  render();}
+
+function storiesHTML(){
+  return `<div class="stories" aria-label="Stories">${PEOPLE.map(p=>{
+    const isSeen=seen.has(p.id);
+    return `<button type="button" class="story" data-story="${p.id}" data-seen="${isSeen}"
+      data-fkey="story-${p.id}" aria-pressed="${isSeen}"
+      aria-label="${p.name}'s story, ${isSeen?"seen":"unseen"}">
+      <span class="ring"><span class="face ${p.av}" aria-hidden="true">${p.initial}</span></span>
+      <small>@${p.handle}</small>${isSeen?'<span class="seen-note">seen</span>':""}</button>`;
+  }).join("")}</div>`;
+}
+function postHTML(p,i){
+  const who=person(p.who), ai=era==="ai";
+  const isLiked=liked.has(p.id), isSaved=saved.has(p.id);
+  return `<article class="post" aria-label="Post by ${who.name}">
+    <div class="post-head">
+      <span class="avatar ${who.av}" aria-hidden="true">${who.initial}</span>
+      <div><div class="handle">@${who.handle}</div>
+      <div class="meta">${p.place} · ${p.when}</div></div>
+      ${ai?'<span class="badge">✨ NEW</span>':""}
+    </div>
+    <div class="tile ${p.tile}" role="img" data-dbl="${p.id}"
+      aria-label="Photo tile: ${p.scene.toLowerCase()}, drawn in CSS">
+      <span class="tile-label">${p.scene}</span></div>
+    <div class="post-actions">
+      <button type="button" class="act" data-like="${p.id}" data-fkey="like-${p.id}"
+        aria-pressed="${isLiked}" aria-label="${isLiked?"Unlike":"Like"} ${who.name}'s post, ${likeCount(p)} likes">
+        ${ai?`<span aria-hidden="true">${EMOJI.like}</span>`:ICONS.heart}
+        <span class="act-label">Like</span><span class="count">${likeCount(p)}</span></button>
+      <button type="button" class="act" data-save="${p.id}" data-fkey="save-${p.id}"
+        aria-pressed="${isSaved}" aria-label="${isSaved?"Remove":"Save"} ${who.name}'s post${isSaved?" from saved":""}">
+        ${ai?`<span aria-hidden="true">${EMOJI.save}</span>`:ICONS.save}
+        <span class="act-label">${isSaved?"Saved":"Save"}</span></button>
+      <span class="spacer"></span><span class="post-no">No. 0${i+1}</span>
+    </div>
+    <p class="caption-line"><b>@${who.handle}</b>${p.caption}</p>
+    <p class="gesture-hint">Double-tap the photo to like, or use the Like button — same count either way.</p>
+  </article>`;
+}
+function feedHTML(){
+  const chips=era==="ai"
+    ?`<div class="chips"><span class="chip">✨ For You</span><span class="chip">🔥 Trending</span><span class="chip">💜 AI picks</span></div>`:"";
+  return chips+storiesHTML()+POSTS.map(postHTML).join("");
+}
+function savedHTML(){
+  const list=POSTS.filter(p=>saved.has(p.id));
+  if(!list.length)return `<div class="panel"><h3>Saved</h3>
+    <div class="empty"><p><b>Nothing saved yet.</b></p>
+    <p>Tap Save on any post in the feed and it will wait for you here — in every era.</p></div></div>`;
+  return `<div class="panel"><h3>Saved</h3>
+    <p>${list.length} post${list.length===1?"":"s"} saved this session.</p>
+    ${list.map(p=>{const who=person(p.who);return `<div class="saved-row">
+      <span class="thumb tile ${p.tile}" role="img" aria-label="Photo tile: ${p.scene.toLowerCase()}"></span>
+      <span class="grow"><span class="handle">@${who.handle}</span>
+      <span class="cap" style="display:block">${p.caption}</span></span>
+      <button type="button" class="act" data-save="${p.id}" data-fkey="unsave-${p.id}"
+        aria-pressed="true" aria-label="Remove ${who.name}'s post from saved">
+        ${era==="ai"?`<span aria-hidden="true">${EMOJI.save}</span>`:ICONS.save}
+        <span class="act-label">Saved</span></button></div>`;}).join("")}</div>`;
+}
+function createHTML(){
+  return `<div class="panel"><h3>New post</h3>
+    <p>Pick a tile, write a caption. Saving keeps a draft — nothing is published,
+    and the draft survives an era switch exactly as you left it.</p>
+    <div class="tile-choices" role="group" aria-label="Choose a photo tile">
+    ${DRAFT_TILES.map(d=>`<button type="button" class="tile-choice" data-draft-tile="${d.id}"
+      data-fkey="draft-${d.id}" aria-pressed="${draft.tile===d.id}"
+      aria-label="Use the ${d.label} tile">
+      <span class="tile ${d.tile}" aria-hidden="true"></span>
+      <span class="pick">${d.label}</span></button>`).join("")}
+    </div>
+    <label for="draft-caption" style="font-weight:700;display:block;margin-bottom:6px">Caption</label>
+    <textarea id="draft-caption" data-fkey="draft-caption" rows="3"
+      placeholder="Say the true thing about this photo…">${draft.caption.replace(/</g,"&lt;")}</textarea>
+    <div class="row">
+      <button type="button" class="btn" data-act="save-draft" data-fkey="save-draft">Save draft</button>
+      <button type="button" class="btn secondary" data-act="discard-draft" data-fkey="discard-draft">Discard</button>
+    </div>
+    ${draft.savedDraft?`<p class="draft-status" role="status">✓ Draft saved${draft.tile?" with the "+DRAFT_TILES.find(d=>d.id===draft.tile).label+" tile":""}. Not published — June still has ${ME.posts} posts.</p>`:""}
+  </div>`;
+}
+function profileHTML(){
+  return `<div class="panel">
+    <div class="profile-head">
+      <span class="avatar av-me" aria-hidden="true">J</span>
+      <div><div class="name">${ME.name}</div><div class="handle">@${ME.handle}</div></div>
+    </div>
+    <p>${ME.bio}</p>
+    <div class="counts" aria-label="Profile counts">
+      <span class="count"><span class="n">${ME.posts}</span><span class="l">posts</span></span>
+      <span class="count"><span class="n">${ME.followers}</span><span class="l">followers</span></span>
+      <span class="count"><span class="n">${ME.following}</span><span class="l">following</span></span>
+    </div>
+    <p class="session-line">This session: ${liked.size} liked · ${saved.size} saved ·
+    ${seen.size} of ${PEOPLE.length} stories seen${draft.savedDraft?" · 1 draft saved":""}.
+    Those are the only numbers here allowed to move.</p>
+    <div class="row"><button type="button" class="btn" data-goto="create" data-fkey="profile-create">New post</button>
+    <button type="button" class="btn secondary" data-goto="saved" data-fkey="profile-saved">View saved</button></div>
+  </div>`;
+}
+function tabHTML(){
+  const ai=era==="ai", dir=era==="directed";
+  const tabs=[["feed","Feed",ICONS.home],["saved","Saved",ICONS.save],
+              ["create","Create",ICONS.plus],["profile","Profile",ICONS.user]];
+  return `<nav class="tabbar" aria-label="Framely">${tabs.map(([id,label,icon])=>{
+    const inner=ai?`<span class="emoji-ico" aria-hidden="true">${EMOJI[id]}</span>`
+      :(dir&&id==="create")?`<span class="create-pill">${icon} Post</span>`:icon;
+    const showLabel=!(dir&&id==="create");
+    return `<button type="button" data-tab="${id}" data-fkey="tab-${id}"
+      ${view===id?'aria-current="page"':""} aria-label="${label}">${inner}${showLabel?`<span>${label}</span>`:""}</button>`;
+  }).join("")}</nav>`;
+}
+function appHTML(){
+  const ai=era==="ai", cream=era==="cream", dir=era==="directed";
+  const logo=ai?"✨ Framely":cream?"Framely<em>.</em>"
+    :dir?'<span class="frame-mark">⌜⌟</span> Framely':"Framely";
+  const body=view==="feed"?feedHTML():view==="saved"?savedHTML()
+    :view==="create"?createHTML():profileHTML();
+  return `<div class="phone"><div class="screen">
+    <div class="statusbar" aria-hidden="true"><span>9:41</span>
+      <span class="sicons"><span class="bars"><i></i><i></i><i></i><i></i></span><span class="batt"></span></span></div>
+    <div class="appbar"><p class="logo">${logo}</p>
+      <span class="who">@${ME.handle}</span></div>
+    <div class="view" id="app-view" tabindex="0" role="region"
+      aria-label="Framely ${view} screen, scrollable">${body}</div>
+    ${tabHTML()}
+  </div></div>`;
+}
+function render(){
+  const e=ERAS.find(x=>x.id===era);
+  document.getElementById("caption").innerHTML=
+    `<h2>${e.title}</h2><p>${e.opt}</p><p>${e.cost}</p><p class="tell">${e.tell}</p>`;
+  const stage=document.getElementById("stage");
+  const oldView=document.getElementById("app-view");
+  const scrollTop=oldView?oldView.scrollTop:0;
+  const activeKey=document.activeElement&&stage.contains(document.activeElement)
+    ?document.activeElement.dataset.fkey:null;
+  stage.innerHTML=`<div class="era-${era}">${appHTML()}</div>`;
+  const newView=document.getElementById("app-view");
+  newView.scrollTop=scrollTop;
+  if(activeKey){const el=stage.querySelector(`[data-fkey="${activeKey}"]`);if(el)el.focus();}
+  stage.querySelectorAll("[data-tab]").forEach(b=>b.addEventListener("click",()=>{
+    view=b.dataset.tab;render();
+    const t=document.querySelector(`[data-fkey="tab-${view}"]`);if(t)t.focus();}));
+  stage.querySelectorAll("[data-goto]").forEach(b=>b.addEventListener("click",()=>{
+    view=b.dataset.goto;render();
+    const t=document.querySelector(`[data-fkey="tab-${view}"]`);if(t)t.focus();}));
+  stage.querySelectorAll("[data-like]").forEach(b=>b.addEventListener("click",()=>{
+    const id=b.dataset.like; liked.has(id)?liked.delete(id):liked.add(id); render();}));
+  stage.querySelectorAll("[data-save]").forEach(b=>b.addEventListener("click",()=>{
+    const id=b.dataset.save; saved.has(id)?saved.delete(id):saved.add(id); render();}));
+  stage.querySelectorAll("[data-story]").forEach(b=>b.addEventListener("click",()=>{
+    seen.add(b.dataset.story); render();}));
+  stage.querySelectorAll("[data-dbl]").forEach(t=>t.addEventListener("dblclick",()=>{
+    const id=t.dataset.dbl; liked.has(id)?liked.delete(id):liked.add(id); render();}));
+  stage.querySelectorAll("[data-draft-tile]").forEach(b=>b.addEventListener("click",()=>{
+    draft.tile=b.dataset.draftTile; draft.savedDraft=false; render();}));
+  const cap=document.getElementById("draft-caption");
+  if(cap)cap.addEventListener("input",()=>{draft.caption=cap.value;draft.savedDraft=false;});
+  stage.querySelectorAll("[data-act]").forEach(b=>b.addEventListener("click",()=>{
+    if(b.dataset.act==="save-draft")draft.savedDraft=true;
+    if(b.dataset.act==="discard-draft")draft={tile:null,caption:"",savedDraft:false};
+    render();}));
+}
+render();
+</script>
+</body>
+</html>
