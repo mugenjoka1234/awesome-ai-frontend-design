@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Same briefing, earlier ages. — predecessor eras</title>
+<style>
+:root{--ink:#141414;--cobalt:#1d3fbf;--muted:#555}
+*{box-sizing:border-box}
+body{margin:0;background:#fff;color:var(--ink);font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;line-height:1.45}
+header,main,footer{max-width:880px;margin:0 auto;padding:0 20px}
+header{padding-top:36px;border-bottom:3px solid var(--ink);padding-bottom:18px}
+.kicker{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--cobalt);font-weight:700}
+h1{font-size:clamp(26px,5vw,40px);line-height:1.05;margin:8px 0 10px;letter-spacing:-.02em}
+.lede{max-width:64ch;margin:0}
+.lede b{background:#ffe45c;padding:0 3px}
+nav.switcher{display:flex;flex-wrap:wrap;border:2px solid var(--ink);margin:22px 0 0}
+nav.switcher button{flex:1 1 30%;appearance:none;background:#fff;border:0;border-right:1px solid #ccc;
+ padding:10px 8px;font:inherit;font-size:13px;font-weight:600;cursor:pointer;text-align:left}
+nav.switcher button small{display:block;font-weight:400;color:var(--muted)}
+nav.switcher button[aria-pressed="true"]{background:var(--ink);color:#fff}
+nav.switcher button[aria-pressed="true"] small{color:#ddd}
+button:focus-visible,a:focus-visible{outline:3px solid var(--cobalt);outline-offset:2px}
+.caption{border-left:4px solid var(--cobalt);padding:4px 0 4px 14px;margin:20px 0}
+.caption h2{margin:0 0 4px;font-size:20px}.caption p{margin:3px 0;max-width:68ch}
+.stage{margin:0 0 28px}
+.render[hidden]{display:none}
+.pred{display:inline-block;font:700 11px ui-monospace,Menlo,monospace;letter-spacing:.08em;
+ text-transform:uppercase;border:1.5px solid currentColor;padding:2px 7px;margin-bottom:12px}
+footer{border-top:1px solid #ccc;padding:16px 20px 40px;color:var(--muted);font-size:14px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* 1995 terminal report */
+.d95{background:#0a0f0a;color:#7dff8a;font-family:ui-monospace,Menlo,Consolas,monospace;
+ padding:26px 30px;font-size:15px;line-height:1.55;border:2px solid #000}
+.d95 .pred{color:#ffe45c}
+.d95 h3{font-size:17px;margin:0 0 4px;letter-spacing:.04em}
+.d95 .rule{color:#2e7d3b;white-space:pre;overflow:hidden}
+.d95 table{border-collapse:collapse;margin:10px 0}
+.d95 td{padding:1px 28px 1px 0;vertical-align:top}
+.d95 .warn{color:#ffb3ab}
+.d95 .keys{margin-top:18px;border-top:1px solid #2e7d3b;padding-top:12px;display:flex;flex-wrap:wrap;gap:10px}
+.d95 button{font:inherit;background:#12351a;color:#7dff8a;border:1px solid #2e7d3b;padding:6px 12px;cursor:pointer}
+.d95 .status{color:#ffe45c;min-height:1.4em;margin-top:10px}
+/* 2000 portal / BI tables */
+.d00{background:#e8e8e8;border:2px solid #666;font-family:Verdana,Geneva,sans-serif;font-size:12px;color:#222}
+.d00 .banner{background:#003366;color:#fff;padding:12px 16px;display:flex;justify-content:space-between;align-items:baseline}
+.d00 .banner b{font-size:17px}.d00 .banner span{font-size:11px;color:#bcd}
+.d00 .cols{display:flex}
+.d00 .nav{flex:0 0 150px;background:#d6dde8;border-right:1px solid #999;padding:12px}
+.d00 .nav a{display:block;color:#003366;margin:0 0 8px}
+.d00 .nav .here{font-weight:700;text-decoration:none;color:#000}
+.d00 .main{flex:1;padding:14px;min-width:0}
+.d00 .pred{color:#7a1f1f}
+.d00 .box{background:#fff;border:2px outset #ccc;margin-bottom:12px}
+.d00 .box h4{margin:0;background:#003366;color:#fff;font-size:12px;padding:5px 9px}
+.d00 .box .in{padding:10px}
+.d00 table{border-collapse:collapse;width:100%}
+.d00 th{background:#c9d4e4;text-align:left;padding:4px 8px;border:1px solid #999}
+.d00 td{padding:4px 8px;border:1px solid #bbb}
+.d00 .warn{color:#a00;font-weight:700}
+.d00 button{font:inherit;font-weight:700;background:#d4d0c8;border:2px outset #eee;padding:5px 12px;cursor:pointer;margin-right:6px}
+.d00 .status{font-weight:700;min-height:1.4em;margin-top:8px}
+/* 2005 Web 2.0 dashboard */
+.d05{background:linear-gradient(#bfe3f7,#eaf6fd 40%,#fff);border:1px solid #9ec9e8;border-radius:16px;
+ padding:24px;font-family:"Lucida Grande",Verdana,sans-serif;color:#234}
+.d05 .pred{color:#0b5a8a;background:#fff;border-radius:999px}
+.d05 .top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.d05 h3{margin:0;font-size:26px;letter-spacing:-.02em;color:#0b3d5c}
+.d05 .beta{background:linear-gradient(#ffb347,#f07818);color:#fff;font-weight:700;font-size:11px;
+ border-radius:4px;padding:2px 7px;vertical-align:super;box-shadow:inset 0 1px 0 rgba(255,255,255,.7)}
+.d05 .sync{color:#5b7d94;font-size:13px;margin:4px 0 16px}
+.d05 .cards{display:flex;gap:14px;flex-wrap:wrap}
+.d05 .card{flex:1 1 160px;background:linear-gradient(#fff,#eef7fd);border:1px solid #bcd9ee;border-radius:14px;
+ padding:16px;box-shadow:0 4px 10px rgba(30,90,140,.18),inset 0 1px 0 #fff}
+.d05 .card b{font-size:30px;display:block;color:#0b5a8a}
+.d05 .card span{font-size:13px;color:#5b7d94}
+.d05 .issues{background:#fff;border:1px solid #bcd9ee;border-radius:14px;padding:14px 18px;margin:14px 0;
+ box-shadow:0 4px 10px rgba(30,90,140,.12)}
+.d05 .decision{background:linear-gradient(#fff7e8,#ffedcb);border:1px solid #f0cf8f;border-radius:14px;padding:16px 18px}
+.d05 .risk{font-weight:700;color:#a33}
+.d05 button{font:inherit;font-weight:700;color:#fff;border:1px solid #2c7a2c;border-radius:999px;cursor:pointer;
+ padding:9px 18px;background:linear-gradient(#9ed95e 0 48%,#5da832 52% 100%);
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.8),0 2px 5px rgba(0,0,0,.25);margin-right:8px}
+.d05 button.sec{background:linear-gradient(#fdfdfd 0 48%,#d9e6f0 52% 100%);color:#0b5a8a;border-color:#9ec9e8}
+.d05 button.dan{background:linear-gradient(#f6a08a 0 48%,#d95f3b 52% 100%);border-color:#b34a2c}
+.d05 .status{font-weight:700;min-height:1.4em;margin-top:10px;color:#0b5a8a}
+</style>
+</head>
+<body>
+<header>
+  <div class="kicker">Explore gallery · Dashboard predecessors</div>
+  <h1>Same briefing, earlier ages.</h1>
+  <p class="lede">The three stops before the <b>era gallery</b> begins: the same locked Devon / Park Street Goods moment — 14 orders, $1,240, 5 zero-stock listings still live — as its honest ancestors. Dashboards as briefings did not exist yet, so each render is labelled <b>predecessor</b>. The 2011 → directed stops live in ../era-gallery/.</p>
+  <nav class="switcher" aria-label="Predecessor era"><button type="button" data-era="1995" data-title="Predecessor: a terminal report, not a dashboard." data-note="Green mono text, ASCII rules, function keys. The decision is a keypress legend at the bottom." aria-pressed="false">Terminal report ~1995<small>predecessor · character grid</small></button><button type="button" data-era="2000" data-title="Predecessor: a portal / BI table page, not a briefing." data-note="Navy banner, left nav, bevelled boxes. Everything equally important, so nothing is." aria-pressed="false">Portal / BI tables ~2000<small>predecessor · enterprise portal</small></button><button type="button" data-era="2005" data-title="Predecessor: a Web 2.0 dashboard, before briefings existed." data-note="Sky gradients and glossy stat cards. Risk and revenue get the same shiny card." aria-pressed="false">Web 2.0 dashboard ~2005<small>predecessor · gloss on data</small></button></nav>
+</header>
+<main>
+  <section class="caption" id="caption" aria-live="polite"></section>
+  <section class="stage"><section class="render" data-era="1995"><div class="d95">
+<span class="pred">Predecessor · terminal report · ~1995</span>
+<h3>PARK STREET GOODS — MORNING REPORT</h3>
+<div>DEVON · 6:30 AM · BEFORE OPENING</div>
+<div class="rule">================================================================</div>
+<table>
+<tr><td>OVERNIGHT ORDERS</td><td>14</td><td>REVENUE $1,240</td></tr>
+<tr><td>CHANNEL SPLIT</td><td colspan="2">11 WEB · 2 AMAZON · 1 EBAY</td></tr>
+<tr><td>CATALOGUE</td><td colspan="2">812 SKUs · 5 CHANNELS · SYNCED 6:30 AM</td></tr>
+</table>
+<div class="rule">----------------------------------------------------------------</div>
+<div class="warn">!! 3 ORDERS PAST SHIPPING DEADLINE (FROM YESTERDAY)</div>
+<div class="warn">!! WALMART CHANNEL CONNECTION DOWN SINCE 11 PM</div>
+<div class="warn">!! 5 SKUs AT ZERO STOCK, STILL LIVE ON CHANNELS</div>
+<p>LEATHER WEEKENDER BAG — LIVE ON 3 CHANNELS, 0 ON THE SHELF.<br>
+THE NEXT ORDER FOR IT OVERSELLS: A REFUND, AND AN UNHAPPY CUSTOMER.</p>
+<p>RECOMMENDATION: PAUSE THE 5 LISTINGS.</p>
+<div class="keys">
+<button type="button" data-status="&gt; PAUSED: 5 LISTINGS. (UNDO: F5)">[F2] APPROVE PAUSE</button>
+<button type="button" data-status="&gt; EDIT: PAUSE 24 HOURS / UNTIL RESTOCK.">[F3] EDIT</button>
+<button type="button" data-status="&gt; KEPT LIVE. NEXT ORDER OVERSELLS.">[F4] REJECT — KEEP LIVE</button>
+</div>
+<div class="status" aria-live="polite"></div>
+<div>INVENTORY AND ORDERS SYNCED 6:30 AM · 812 SKUS · 5 CHANNELS.</div>
+</div></section><section class="render" data-era="2000"><div class="d00">
+<div class="banner"><b>Park Street Goods — Merchant Portal</b><span>Devon · 6:30 AM</span></div>
+<div class="cols">
+<div class="nav">
+<a class="here" href="#">Morning Report</a><a href="#">Orders</a><a href="#">Inventory</a>
+<a href="#">Channels</a><a href="#">Listings</a><a href="#">Reports</a><a href="#">Settings</a>
+</div>
+<div class="main">
+<span class="pred">Predecessor · portal / BI tables · ~2000</span>
+<div class="box"><h4>Overnight Summary</h4><div class="in">
+<table><tr><th>Measure</th><th>Value</th><th>Detail</th></tr>
+<tr><td>Orders</td><td><b>14</b></td><td>11 web · 2 Amazon · 1 eBay</td></tr>
+<tr><td>Revenue</td><td><b>$1,240</b></td><td>Overnight</td></tr>
+<tr><td>Catalogue</td><td>812 SKUs</td><td>5 channels · last synced 6:30 AM</td></tr></table>
+</div></div>
+<div class="box"><h4>Exceptions</h4><div class="in">
+<table><tr><th>Exception</th><th>Status</th></tr>
+<tr><td>Orders past shipping deadline (from yesterday)</td><td class="warn">3</td></tr>
+<tr><td>Walmart channel connection</td><td class="warn">Down since 11 PM</td></tr>
+<tr><td>SKUs at zero stock, still live on channels</td><td class="warn">5</td></tr></table>
+<p>5 SKUs at zero stock, still live on channels. Leather Weekender Bag — live on 3 channels, 0 on the shelf. The next order for it oversells: a refund, and an unhappy customer.</p>
+<p><b>Recommendation: pause the 5 listings.</b></p>
+<button type="button" data-status="Paused: 5 listings. Undo available.">Approve pause</button>
+<button type="button" data-status="Edit: pause for 24 hours, or until restock.">Edit…</button>
+<button type="button" data-status="Kept live. The next order oversells.">Reject — keep live</button>
+<div class="status" aria-live="polite"></div>
+</div></div>
+<div>Inventory and orders synced 6:30 AM · 812 SKUs · 5 channels. Fictional demo data.</div>
+</div></div></div></section><section class="render" data-era="2005"><div class="d05">
+<span class="pred">Predecessor · Web 2.0 dashboard · ~2005</span>
+<div class="top"><h3>Good morning, Devon <span class="beta">BETA</span></h3><span>Park Street Goods · 6:30 AM</span></div>
+<p class="sync">812 SKUs · 5 channels · last synced 6:30 AM</p>
+<div class="cards">
+<div class="card"><b>14</b><span>overnight orders</span></div>
+<div class="card"><b>$1,240</b><span>revenue</span></div>
+<div class="card"><b>11 · 2 · 1</b><span>web · Amazon · eBay</span></div>
+</div>
+<div class="issues"><b>Needs attention</b>
+<ul><li>3 orders past their shipping deadline from yesterday</li>
+<li>Walmart channel connection down since 11 PM</li></ul></div>
+<div class="decision">
+<p class="risk">5 SKUs at zero stock, still live on channels.</p>
+<p>Leather Weekender Bag — live on 3 channels, 0 on the shelf. The next order for it
+oversells: a refund, and an unhappy customer.</p>
+<p><b>Recommendation: pause the 5 listings.</b></p>
+<button type="button" data-status="Paused: 5 listings. Undo available.">Approve pause</button>
+<button type="button" class="sec" data-status="Edit: pause for 24 hours, or until restock.">Edit…</button>
+<button type="button" class="dan" data-status="Kept live. The next order oversells.">Reject — keep live</button>
+<div class="status" aria-live="polite"></div>
+</div>
+<p class="sync">Source: inventory + orders synced 6:30 AM. Fictional demo data.</p>
+</div></section></section>
+</main>
+<footer>Fictional data. Locked statement: ../era-gallery/SAMPLE-STATEMENT.md. Full nine-stop run: index.html in this folder.</footer>
+<script>
+const btns=[...document.querySelectorAll('nav.switcher button')];
+const renders=[...document.querySelectorAll('.render')];
+const cap=document.getElementById('caption');
+function show(i,focus){
+ btns.forEach((b,j)=>b.setAttribute('aria-pressed',j===i?'true':'false'));
+ renders.forEach((r,j)=>r.hidden=j!==i);
+ cap.innerHTML='<h2>'+btns[i].dataset.title+'</h2><p>'+btns[i].dataset.note+'</p>';
+ if(focus)btns[i].focus();
+}
+btns.forEach((b,i)=>b.addEventListener('click',()=>show(i)));
+document.querySelector('nav.switcher').addEventListener('keydown',e=>{
+ const i=btns.findIndex(b=>b.getAttribute('aria-pressed')==='true');
+ if(e.key==='ArrowRight')show((i+1)%btns.length,true);
+ if(e.key==='ArrowLeft')show((i+btns.length-1)%btns.length,true);
+});
+document.querySelectorAll('[data-status]').forEach(b=>b.addEventListener('click',()=>{
+ const s=b.closest('.render').querySelector('.status');
+ if(s)s.textContent=b.dataset.status;
+}));
+const q=new URLSearchParams(location.search).get('era');
+show(Math.max(0,btns.findIndex(b=>b.dataset.era===q)));
+</script>
+</body>
+</html>

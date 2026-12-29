@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Same question, earlier ages. — predecessor eras</title>
+<style>
+:root{--ink:#141414;--cobalt:#1d3fbf;--muted:#555}
+*{box-sizing:border-box}
+body{margin:0;background:#fff;color:var(--ink);font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;line-height:1.45}
+header,main,footer{max-width:880px;margin:0 auto;padding:0 20px}
+header{padding-top:36px;border-bottom:3px solid var(--ink);padding-bottom:18px}
+.kicker{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--cobalt);font-weight:700}
+h1{font-size:clamp(26px,5vw,40px);line-height:1.05;margin:8px 0 10px;letter-spacing:-.02em}
+.lede{max-width:64ch;margin:0}
+.lede b{background:#ffe45c;padding:0 3px}
+nav.switcher{display:flex;flex-wrap:wrap;border:2px solid var(--ink);margin:22px 0 0}
+nav.switcher button{flex:1 1 30%;appearance:none;background:#fff;border:0;border-right:1px solid #ccc;
+ padding:10px 8px;font:inherit;font-size:13px;font-weight:600;cursor:pointer;text-align:left}
+nav.switcher button small{display:block;font-weight:400;color:var(--muted)}
+nav.switcher button[aria-pressed="true"]{background:var(--ink);color:#fff}
+nav.switcher button[aria-pressed="true"] small{color:#ddd}
+button:focus-visible,a:focus-visible{outline:3px solid var(--cobalt);outline-offset:2px}
+.caption{border-left:4px solid var(--cobalt);padding:4px 0 4px 14px;margin:20px 0}
+.caption h2{margin:0 0 4px;font-size:20px}.caption p{margin:3px 0;max-width:68ch}
+.stage{margin:0 0 28px}
+.render[hidden]{display:none}
+.pred{display:inline-block;font:700 11px ui-monospace,Menlo,monospace;letter-spacing:.08em;
+ text-transform:uppercase;border:1.5px solid currentColor;padding:2px 7px;margin-bottom:12px}
+footer{border-top:1px solid #ccc;padding:16px 20px 40px;color:var(--muted);font-size:14px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* 1995 IRC / terminal */
+.c95{background:#0b0b12;color:#c9d1d9;font-family:ui-monospace,Menlo,Consolas,monospace;
+ padding:26px 30px;font-size:15px;line-height:1.6;border:2px solid #000}
+.c95 .pred{color:#ffe45c}
+.c95 .chan{color:#8ab4f8}
+.c95 .me{color:#7dff8a}.c95 .bot{color:#f0a6c8}
+.c95 .warn{color:#ffb3ab}
+.c95 .keys{margin-top:16px;border-top:1px solid #333;padding-top:12px;display:flex;flex-wrap:wrap;gap:10px}
+.c95 button{font:inherit;background:#16161f;color:#c9d1d9;border:1px solid #444;padding:6px 12px;cursor:pointer}
+.c95 .status{color:#ffe45c;min-height:1.4em;margin-top:10px}
+.c95 .prompt{color:#8ab4f8;margin-top:8px}
+/* 2000 IM client */
+.c00{background:#d4d0c8;border:2px outset #eee;font-family:Tahoma,Verdana,sans-serif;font-size:13px;color:#111}
+.c00 .title{background:linear-gradient(90deg,#000080,#1084d0);color:#fff;font-weight:700;
+ padding:7px 12px;display:flex;justify-content:space-between}
+.c00 .toolbar{padding:7px 12px;border-bottom:1px solid #999;display:flex;gap:16px;color:#333}
+.c00 .cols{display:flex}
+.c00 .buddies{flex:0 0 170px;border-right:1px solid #999;padding:12px;background:#e6e2d8}
+.c00 .buddies h4{margin:0 0 8px;font-size:12px}
+.c00 .buddy{margin:0 0 8px}.c00 .dot{color:#1a8a1a}
+.c00 .main{flex:1;padding:14px;min-width:0}
+.c00 .pred{color:#7a1f1f}
+.c00 .log{background:#fff;border:2px inset #ccc;padding:14px;line-height:1.55}
+.c00 .log p{margin:0 0 9px}
+.c00 .who{font-weight:700;color:#000080}.c00 .who2{font-weight:700;color:#a00}
+.c00 .warn{color:#a00;font-weight:700}
+.c00 .actions{margin-top:12px}
+.c00 button{font:inherit;font-weight:700;background:#d4d0c8;border:2px outset #eee;padding:6px 14px;cursor:pointer;margin-right:6px}
+.c00 .status{font-weight:700;min-height:1.4em;margin-top:8px}
+.c00 .composer{background:#fff;border:2px inset #ccc;padding:9px 12px;margin-top:12px;color:#666}
+/* 2005 web chat gloss */
+.c05{background:linear-gradient(#dff1fc,#fff 45%);border:1px solid #9ec9e8;border-radius:16px;
+ padding:0 0 22px;font-family:"Lucida Grande",Verdana,sans-serif;color:#234;overflow:hidden}
+.c05 .head{background:linear-gradient(#7ec3ee,#2f8fd0);color:#fff;padding:16px 22px;
+ display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.7)}
+.c05 .head b{font-size:20px;text-shadow:0 -1px 0 rgba(0,60,100,.5)}
+.c05 .online{background:#fff;color:#2c7a2c;border-radius:999px;padding:3px 11px;font-size:12px;font-weight:700}
+.c05 .in{padding:18px 22px 0}
+.c05 .pred{color:#0b5a8a;background:#fff;border-radius:999px}
+.c05 .bub{max-width:78%;border-radius:16px;padding:12px 16px;margin:0 0 12px;line-height:1.5;
+ box-shadow:0 3px 8px rgba(30,90,140,.18),inset 0 1px 0 #fff}
+.c05 .bub.me{margin-left:auto;background:linear-gradient(#cdeffd,#a5dcf7);border:1px solid #8ec9ea}
+.c05 .bub.them{background:linear-gradient(#fff,#eef7fd);border:1px solid #bcd9ee}
+.c05 .bub p{margin:0 0 8px}.c05 .bub p:last-child{margin:0}
+.c05 .risk{font-weight:700;color:#a33}
+.c05 button{font:inherit;font-weight:700;color:#fff;border:1px solid #2c7a2c;border-radius:999px;cursor:pointer;
+ padding:9px 18px;background:linear-gradient(#9ed95e 0 48%,#5da832 52% 100%);
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.8),0 2px 5px rgba(0,0,0,.25);margin:0 8px 8px 0}
+.c05 button.sec{background:linear-gradient(#fdfdfd 0 48%,#d9e6f0 52% 100%);color:#0b5a8a;border-color:#9ec9e8}
+.c05 button.dan{background:linear-gradient(#f6a08a 0 48%,#d95f3b 52% 100%);border-color:#b34a2c}
+.c05 .status{font-weight:700;min-height:1.4em;color:#0b5a8a}
+.c05 .composer{margin:8px 22px 0;background:#fff;border:1px solid #bcd9ee;border-radius:999px;
+ padding:11px 18px;color:#7b97a9;box-shadow:inset 0 2px 4px rgba(30,90,140,.15)}
+</style>
+</head>
+<body>
+<header>
+  <div class="kicker">Explore gallery · Chat predecessors</div>
+  <h1>Same question, earlier ages.</h1>
+  <p class="lede">Devon's locked question — <b>“What needs me this morning?”</b> — and the same answer, number for number, in the chat surfaces that existed before assistants. Each is labelled <b>predecessor</b>: nobody was delegating a decision to these. The 2011 → directed stops live in ../ai-chat/.</p>
+  <nav class="switcher" aria-label="Predecessor era"><button type="button" data-era="1995" data-title="Predecessor: IRC / terminal chat. There was no assistant to ask." data-note="Nicknames in angle brackets, mono text. Verdict, evidence and decision are identical lines." aria-pressed="false">IRC / terminal ~1995<small>predecessor · scrolling log</small></button><button type="button" data-era="2000" data-title="Predecessor: an IM client window. Chat meant a person on the other end." data-note="Bevelled grey chrome and a buddy list. Approving an action has no surface; you'd type 'ok'." aria-pressed="false">IM client ~2000<small>predecessor · desktop window</small></button><button type="button" data-era="2005" data-title="Predecessor: web chat with gloss. Still people, now in the browser." data-note="Gradient header, rounded bubbles. Bubbles chunk by politeness, not by importance." aria-pressed="false">Web chat gloss ~2005<small>predecessor · bubbles in the browser</small></button></nav>
+</header>
+<main>
+  <section class="caption" id="caption" aria-live="polite"></section>
+  <section class="stage"><section class="render" data-era="1995"><div class="c95">
+<span class="pred">Predecessor · IRC / terminal chat · ~1995</span>
+<div class="chan">*** Now talking in #park-street-goods</div>
+<div><span class="me">&lt;devon&gt;</span> What needs me this morning?</div>
+<div><span class="bot">&lt;assistant&gt;</span> Overnight: 14 orders, $1,240 (11 web, 2 Amazon, 1 eBay).</div>
+<div><span class="bot">&lt;assistant&gt;</span> <span class="warn">3 orders past their shipping deadline from yesterday.</span></div>
+<div><span class="bot">&lt;assistant&gt;</span> <span class="warn">Walmart channel connection down since 11 PM.</span></div>
+<div><span class="bot">&lt;assistant&gt;</span> <span class="warn">5 SKUs at zero stock, still live on channels.</span>
+Leather Weekender Bag — live on 3 channels, 0 on the shelf. The next order for it
+oversells: a refund, and an unhappy customer.</div>
+<div><span class="bot">&lt;assistant&gt;</span> Recommendation: pause the 5 listings.
+[Inventory and orders synced 6:30 AM · 812 SKUs · 5 channels.]</div>
+<div class="keys">
+<button type="button" data-status="&lt;assistant&gt; Paused: 5 listings. Type /undo to change it.">/approve pause</button>
+<button type="button" data-status="&lt;assistant&gt; Edit: pause 24 hours, or until restock?">/edit</button>
+<button type="button" data-status="&lt;assistant&gt; Kept live. The next order oversells.">/reject — keep live</button>
+</div>
+<div class="status" aria-live="polite"></div>
+<div class="prompt">[devon] _</div>
+</div></section><section class="render" data-era="2000"><div class="c00">
+<div class="title"><span>Assistant — Instant Message</span><span>_ □ ×</span></div>
+<div class="toolbar"><span>File</span><span>Edit</span><span>Insert</span><span>People</span><span>Help</span></div>
+<div class="cols">
+<div class="buddies"><h4>Buddies</h4>
+<p class="buddy"><span class="dot">●</span> Assistant</p>
+<p class="buddy"><span class="dot">●</span> Devon (you)</p>
+<p>Park Street Goods<br>6:30 AM</p></div>
+<div class="main">
+<span class="pred">Predecessor · IM client · ~2000</span>
+<div class="log">
+<p><span class="who">Devon:</span> What needs me this morning?</p>
+<p><span class="who2">Assistant:</span> Overnight: <b>14 orders, $1,240</b> (11 web, 2 Amazon, 1 eBay).</p>
+<p><span class="who2">Assistant:</span> <span class="warn">3 orders past their shipping deadline from yesterday.
+Walmart channel connection down since 11 PM.</span></p>
+<p><span class="who2">Assistant:</span> 5 SKUs at zero stock, still live on channels. Leather Weekender Bag — live on 3 channels, 0 on the shelf. The next order for it oversells: a refund, and an unhappy customer.</p>
+<p><span class="who2">Assistant:</span> <b>Recommendation: pause the 5 listings.</b> (Inventory and orders synced 6:30 AM · 812 SKUs · 5 channels.)</p>
+</div>
+<div class="actions">
+<button type="button" data-status="Assistant: Paused — 5 listings. Undo available.">Approve pause</button>
+<button type="button" data-status="Assistant: Edit — pause for 24 hours, or until restock?">Edit…</button>
+<button type="button" data-status="Assistant: Kept live. The next order oversells.">Reject — keep live</button>
+</div>
+<div class="status" aria-live="polite"></div>
+<div class="composer">Type a message…</div>
+</div></div></div></section><section class="render" data-era="2005"><div class="c05">
+<div class="head"><b>Assistant</b><span class="online">● online now</span></div>
+<div class="in">
+<span class="pred">Predecessor · web chat gloss · ~2005</span>
+<div class="bub me"><p>What needs me this morning?</p></div>
+<div class="bub them">
+<p>Morning, Devon! Overnight: <b>14 orders, $1,240</b> (11 web, 2 Amazon, 1 eBay).</p>
+<p>3 orders are past their shipping deadline from yesterday, and the Walmart
+channel connection has been down since 11 PM.</p>
+<p class="risk">5 SKUs at zero stock, still live on channels.</p>
+<p>Leather Weekender Bag — live on 3 channels, 0 on the shelf. The next order
+for it oversells: a refund, and an unhappy customer.</p>
+<p><b>Recommendation: pause the 5 listings.</b></p>
+<p><small>Inventory and orders synced 6:30 AM · 812 SKUs · 5 channels.</small></p>
+</div>
+<button type="button" data-status="Paused: 5 listings. Undo available.">Approve pause</button>
+<button type="button" class="sec" data-status="Edit: pause for 24 hours, or until restock?">Edit…</button>
+<button type="button" class="dan" data-status="Kept live. The next order oversells.">Reject — keep live</button>
+<div class="status" aria-live="polite"></div>
+</div>
+<div class="composer">Type a message…</div>
+</div></section></section>
+</main>
+<footer>Fictional data. Locked statement: ../ai-chat/SAMPLE-STATEMENT.md. Full nine-stop run: index.html in this folder.</footer>
+<script>
+const btns=[...document.querySelectorAll('nav.switcher button')];
+const renders=[...document.querySelectorAll('.render')];
+const cap=document.getElementById('caption');
+function show(i,focus){
+ btns.forEach((b,j)=>b.setAttribute('aria-pressed',j===i?'true':'false'));
+ renders.forEach((r,j)=>r.hidden=j!==i);
+ cap.innerHTML='<h2>'+btns[i].dataset.title+'</h2><p>'+btns[i].dataset.note+'</p>';
+ if(focus)btns[i].focus();
+}
+btns.forEach((b,i)=>b.addEventListener('click',()=>show(i)));
+document.querySelector('nav.switcher').addEventListener('keydown',e=>{
+ const i=btns.findIndex(b=>b.getAttribute('aria-pressed')==='true');
+ if(e.key==='ArrowRight')show((i+1)%btns.length,true);
+ if(e.key==='ArrowLeft')show((i+btns.length-1)%btns.length,true);
+});
+document.querySelectorAll('[data-status]').forEach(b=>b.addEventListener('click',()=>{
+ const s=b.closest('.render').querySelector('.status');
+ if(s)s.textContent=b.dataset.status;
+}));
+const q=new URLSearchParams(location.search).get('era');
+show(Math.max(0,btns.findIndex(b=>b.dataset.era===q)));
+</script>
+</body>
+</html>

@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Specialist iteration — product</title>
+<style>
+  :root{--ink:#111;--paper:#fff;--cobalt:#1d3fbf;--rule:#111;--muted:#555}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--paper);color:var(--ink);
+    font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;line-height:1.45}
+  header,main,footer{max-width:880px;margin:0 auto;padding:0 20px}
+  header{padding-top:36px;border-bottom:3px solid var(--rule);padding-bottom:18px}
+  .kicker{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--cobalt);font-weight:700}
+  h1{font-size:clamp(28px,5vw,44px);line-height:1.05;margin:8px 0 10px;letter-spacing:-.02em}
+  .lede{max-width:62ch;color:#222;margin:0}
+  .lede b{background:#ffe45c;padding:0 3px}
+  nav.switcher{display:flex;flex-wrap:wrap;gap:0;margin:22px 0 0;border:2px solid var(--rule)}
+  nav.switcher button{flex:1 1 30%;appearance:none;background:#fff;border:0;border-right:1px solid #ccc;
+    border-bottom:1px solid #ccc;padding:10px 8px;font:inherit;font-size:13px;font-weight:600;cursor:pointer;text-align:left}
+  nav.switcher button small{display:block;font-weight:400;color:var(--muted)}
+  nav.switcher button[aria-pressed="true"]{background:var(--ink);color:#fff}
+  nav.switcher button[aria-pressed="true"] small{color:#ddd}
+  nav.switcher button:focus-visible,.stage button:focus-visible,.stage input:focus-visible{outline:3px solid var(--cobalt);outline-offset:2px}
+  .caption{border-left:4px solid var(--cobalt);padding:4px 0 4px 14px;margin:20px 0}
+  .caption h2{margin:0 0 4px;font-size:20px}
+  .caption p{margin:3px 0;max-width:68ch}
+  .caption .tell{color:var(--cobalt);font-weight:600}
+  .stage{margin:0 0 28px}
+  footer{border-top:1px solid #ccc;padding:16px 20px 40px;color:var(--muted);font-size:14px}
+
+  /* shared product-story skeleton */
+  .story section{padding:44px 28px}
+  .story h3{margin:0 0 8px}
+  .story .price{font-size:22px;font-weight:700}
+  .story .claim{font-size:19px;max-width:42ch}
+  .story .bignum{font-size:clamp(44px,9vw,76px);line-height:1;font-weight:800;letter-spacing:-.03em}
+  .story .sub{max-width:48ch}
+  .actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px;align-items:center}
+  .actions button{font:inherit;font-weight:600;padding:12px 22px;cursor:pointer}
+  .colours{display:flex;gap:14px;flex-wrap:wrap;margin:14px 0}
+  .colours label{display:flex;gap:8px;align-items:center;cursor:pointer;font-weight:600}
+  .swatch{width:26px;height:26px;border-radius:50%;border:2px solid rgba(0,0,0,.35);display:inline-block}
+  .sw-fog{background:#dfe3e6}.sw-char{background:#2b2e33}
+  .fineprint{font-size:14px;opacity:.8}
+  .state{font-weight:700;margin-top:14px}
+  /* CSS-drawn product: case + two buds, recoloured per colour choice */
+  .product{display:flex;align-items:flex-end;gap:26px;margin:30px 0 6px}
+  .case{width:150px;height:118px;border-radius:34px;position:relative;flex:none}
+  .case::before{content:"";position:absolute;left:14px;right:14px;top:34px;border-top:2px solid rgba(0,0,0,.18)}
+  .case::after{content:"";position:absolute;left:50%;bottom:16px;width:8px;height:8px;border-radius:50%;
+    transform:translateX(-50%);background:#37b24d}
+  .bud{width:52px;height:52px;border-radius:50% 50% 50% 14px;position:relative;flex:none}
+  .bud::after{content:"";position:absolute;right:-6px;bottom:-26px;width:14px;height:38px;border-radius:8px;background:inherit}
+  .bud.r{transform:scaleX(-1)}
+  .product.fog .case,.product.fog .bud{background:linear-gradient(145deg,#f4f6f7,#cfd6da)}
+  .product.charcoal .case,.product.charcoal .bud{background:linear-gradient(145deg,#454a51,#22252a)}
+  .product.charcoal .case::before{border-color:rgba(255,255,255,.25)}
+
+  /* 1 skeuomorphic ~2011 */
+  .era-skeuo{background:linear-gradient(#6d5136,#4e3822);border-radius:14px;color:#2b1d10;
+    font-family:Georgia,"Times New Roman",serif;box-shadow:inset 0 1px 0 #a67c52,0 10px 24px rgba(0,0,0,.35)}
+  .era-skeuo .story{margin:14px;border-radius:8px;background:linear-gradient(#fdf6e3,#f3e5c3);
+    box-shadow:inset 0 0 40px rgba(160,120,60,.35)}
+  .era-skeuo h3{font-size:34px;text-shadow:0 1px 0 #fff}
+  .era-skeuo section+section{border-top:1px solid #c9ab72}
+  .era-skeuo .actions button{border-radius:22px;border:1px solid #6b4e26;color:#fff;
+    text-shadow:0 -1px 0 rgba(0,0,0,.4);background:linear-gradient(#8fbf5a,#5d8a35);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 2px 4px rgba(0,0,0,.35)}
+  .era-skeuo .actions button.secondary{background:linear-gradient(#b9c4cc,#7d8b94)}
+
+  /* 2 flat / Material ~2015 */
+  .era-flat{background:#eceff1;color:#263238;font-family:Roboto,"Helvetica Neue",Arial,sans-serif}
+  .era-flat .appbar{background:#00897b;color:#fff;padding:16px 28px;box-shadow:0 2px 4px rgba(0,0,0,.3);
+    display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}
+  .era-flat .appbar h3{font-size:20px;font-weight:500;margin:0}
+  .era-flat section{background:#fff;margin:16px;border-radius:2px;box-shadow:0 1px 3px rgba(0,0,0,.24)}
+  .era-flat .bignum{color:#00897b;font-weight:500}
+  .era-flat .actions button{border:0;border-radius:2px;text-transform:uppercase;font-size:13px;
+    letter-spacing:.06em;background:#00897b;color:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3)}
+  .era-flat .actions button.secondary{background:#fff;color:#00897b}
+
+  /* 3 SaaS dark ~2021 */
+  .era-saas{background:#08090a;color:#e6e6e6;border:1px solid #26282b;border-radius:16px;overflow:hidden;
+    font-family:Inter,"Helvetica Neue",Arial,sans-serif;position:relative}
+  .era-saas section{position:relative}
+  .era-saas .glow::before{content:"";position:absolute;inset:-30% -10% auto;height:80%;
+    background:radial-gradient(closest-side,rgba(94,106,210,.5),transparent);pointer-events:none}
+  .era-saas h3{font-size:clamp(34px,6vw,52px);letter-spacing:-.03em;
+    background:linear-gradient(#fff,#9a9da3);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .era-saas .bento{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px}
+  .era-saas .tile{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.09);
+    border-radius:12px;padding:20px}
+  .era-saas .tile .bignum{font-size:40px}
+  .era-saas .actions button{border-radius:8px;border:1px solid rgba(255,255,255,.16);background:#5e6ad2;color:#fff}
+  .era-saas .actions button.secondary{background:transparent;color:#e6e6e6}
+
+  /* 4 undirected AI default (deliberate) */
+  .era-ai{background:linear-gradient(135deg,#4f46e5,#9333ea 55%,#ec4899);color:#1f2430;border-radius:24px;
+    font-family:Inter,"Helvetica Neue",Arial,sans-serif;padding:10px}
+  .era-ai .story{background:rgba(255,255,255,.96);border-radius:20px;text-align:center}
+  .era-ai .pill{display:inline-block;background:#eef2ff;color:#4f46e5;border-radius:999px;
+    padding:4px 14px;font-size:12px;font-weight:700}
+  .era-ai h3{font-size:clamp(34px,6vw,50px);letter-spacing:-.02em}
+  .era-ai h3 .grad{background:linear-gradient(90deg,#6366f1,#ec4899);
+    -webkit-background-clip:text;background-clip:text;color:transparent}
+  .era-ai .claim,.era-ai .sub{margin-left:auto;margin-right:auto}
+  .era-ai .product{justify-content:center}
+  .era-ai .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px;text-align:center}
+  .era-ai .card{background:#fff;border:1px solid #e5e7eb;border-radius:16px;padding:22px 16px;
+    box-shadow:0 8px 24px rgba(99,102,241,.15)}
+  .era-ai .card .ico{display:inline-block;background:#eef2ff;border-radius:10px;padding:6px 9px;margin-bottom:8px}
+  .era-ai .card .bignum{font-size:36px}
+  .era-ai .colours,.era-ai .actions{justify-content:center}
+  .era-ai .actions button{border:0;border-radius:999px;color:#fff;background:linear-gradient(90deg,#6366f1,#a855f7)}
+  .era-ai .actions button.secondary{background:#fff;color:#4f46e5;border:1px solid #c7d2fe}
+
+  /* 5 over-correction */
+  .era-cream{background:#fbf9f5;color:#33302a;border:1px solid #e7ded2;border-radius:6px;
+    font-family:Georgia,"Times New Roman",serif}
+  .era-cream .eyebrow{font-family:ui-monospace,Menlo,monospace;font-size:11px;letter-spacing:.18em;
+    text-transform:uppercase;color:#b0552f}
+  .era-cream h3{font-size:clamp(36px,6vw,54px);font-weight:400}
+  .era-cream h3 em{color:#b0552f}
+  .era-cream section+section{border-top:1px solid #e7ded2}
+  .era-cream .bignum{font-weight:400}
+  .era-cream .actions button{border-radius:999px;border:1px solid #b0552f;background:#b0552f;
+    color:#fbf9f5;font-family:inherit}
+  .era-cream .actions button.secondary{background:transparent;color:#b0552f}
+
+  /* 6 directed modern */
+  .era-directed{background:#fff;color:#141414;border:2px solid #141414;border-radius:4px}
+  .era-directed section+section{border-top:1px solid #141414}
+  .era-directed .brandline{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;
+    font-size:13px;letter-spacing:.1em;text-transform:uppercase;font-weight:700}
+  .era-directed h3{font-size:clamp(40px,7vw,64px);letter-spacing:-.03em;line-height:1}
+  .era-directed h3 .hl{background:#ffe45c;padding:0 6px}
+  .era-directed .spec{display:flex;flex-wrap:wrap;gap:10px 28px;border-top:1px solid #ddd;
+    border-bottom:1px solid #ddd;padding:12px 0;margin-top:22px;font-size:15px}
+  .era-directed .actions button{border:2px solid #141414;border-radius:4px;background:#1d3fbf;color:#fff}
+  .era-directed .actions button.secondary{background:#fff;color:#141414}
+  .era-directed .story section{padding:32px 28px}
+  .era-directed .hero-grid{display:grid;grid-template-columns:1.1fr .9fr;gap:28px;align-items:center;margin-top:8px}
+  @media(max-width:640px){.era-directed .hero-grid{grid-template-columns:1fr}}
+  .era-directed .hero-grid .product{margin:0;justify-content:center;transform:scale(1.12);transform-origin:center}
+  .era-directed .colours label{border:2px solid #141414;border-radius:999px;padding:7px 14px 7px 9px}
+  .era-directed .colours label:has(input:checked){background:#141414;color:#fff}
+  .era-directed .swatch{width:30px;height:30px}
+  .era-directed .hero-grid h3{font-size:clamp(38px,5.5vw,54px)}
+  .era-directed .ship-line{font-size:14.5px;color:#333;margin-top:12px}
+  @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+
+  /* specialist-iteration variant: standalone, directed treatment + critique changes only.
+     Gallery chrome hidden; see ../critiques/. */
+  header,footer,nav.switcher,.caption{display:none!important}
+  main{padding-top:20px}
+</style>
+</head>
+<body>
+<header>
+  <div class="kicker">Example 1 · Product story</div>
+  <h1>Same earbuds, six ages.</h1>
+  <p class="lede">The dashboard sample tests whether a person can act. This one tests
+  whether a page can make someone want a specific thing. One invented product —
+  Northlight Buds, $149, 32 hours, 28 dB — in six design languages.
+  <b>The facts never change. Only the decisions do.</b>
+  Your colour choice and order carry across eras.</p>
+  <nav class="switcher" id="switcher" aria-label="Design era"></nav>
+</header>
+<main>
+  <section class="caption" id="caption" aria-live="polite"></section>
+  <section class="stage" id="stage"></section>
+</main>
+<footer>
+  Fictional product, fictional numbers, CSS-drawn visuals — no real brand's copy or imagery.
+  Statement and tasks: SAMPLE-STATEMENT.md. Why two samples: docs/sample-types.md.
+  Era 4 is deliberately the undirected default; every other era is a choice someone made.
+</footer>
+<script>
+"use strict";
+const P = {name:"Northlight Buds", maker:"Northlight Audio", price:"$149",
+  claim:"Quiet you can carry. Thirty-two hours of it, for $149.",
+  battery:"32 hours", batterySub:"8 hours in the buds, 24 more in the case. A week of commutes without hunting for a cable.",
+  quiet:"28 dB", quietSub:"Active noise cancellation cuts steady background noise — train rumble, office hum — by up to 28 decibels. Voices still get through when you want them to.",
+  charge:"10 min → 3 h", chargeSub:"Forgot to charge? Ten minutes in the case buys three hours of playback.",
+  box:"Buds, case, and ear tips in S, M and L.",
+  ship:"Free shipping · delivery in 2–4 days · 45-day returns"};
+const ERAS = [
+ {id:"skeuo",label:"Texture",years:"~2011 · skeuomorphic",
+  title:"A product you could almost touch.",
+  opt:"Optimised for: tangibility. Stitched leather and gloss made an unknown object feel real and premium on a glass screen.",
+  cost:"Costs: the metaphor dates fast and fights every screen size. Desire is borrowed from materials, not earned by the product.",
+  tell:"Tell to notice: the buy button is a physical object; the page is a desk it sits on."},
+ {id:"flat",label:"Flat system",years:"~2015 · Material",
+  title:"A store shelf, systematised.",
+  opt:"Optimised for: clarity and consistency. App bar, cards, one accent, specs a tap away.",
+  cost:"Costs: desire. This could be any electronics listing in any store app. Nothing here is memorable tomorrow.",
+  tell:"Tell to notice: the hero is a card among cards — the system flattens the story it was meant to tell."},
+ {id:"saas",label:"SaaS dark",years:"~2021 · Linear look",
+  title:"Precision theatre.",
+  opt:"Optimised for: signalling engineering quality — near-black, glow, gradient headline, bento spec tiles.",
+  cost:"Costs: it sells software, not earbuds. The glow says 'startup'; the product could be a database.",
+  tell:"Tell to notice: bento tiles where a story should be; every number the same visual weight."},
+ {id:"ai",label:"AI default",years:"undirected · deliberate",
+  title:"Every launch page, averaged.",
+  opt:"Optimised for: the centre of the distribution. Pill badge, gradient headline word, sparkles, three identical feature cards.",
+  cost:"Costs: the one thing a product page exists for — being remembered. This is the default's home turf, and it still reads as anyone's earbuds.",
+  tell:"Tell to notice: ✨, emoji icons in rounded squares, 'Elevate your listening' doing the work numbers should do."},
+ {id:"cream",label:"Over-correction",years:"~2026 · cream/serif",
+  title:"Fleeing purple, landing in cream.",
+  opt:"Optimised for: tastefulness. Editorial serif, warm paper, terracotta, mono captions — the current anti-default.",
+  cost:"Costs: it's already a template, and calm type undersells a technical product. Quiet, yes; distinctive, no longer.",
+  tell:"Tell to notice: italic serif accent word and numbered mono eyebrows — this year's sparkle."},
+ {id:"directed",label:"Directed",years:"decisions made",
+  title:"One claim, then proof.",
+  opt:"Optimised for: memory. Name, price and claim in one breath; each section one number with its meaning; specs in a strip, not a card deck.",
+  cost:"Costs: someone had to decide what the product stands for and leave the rest out — and write it down so the next page matches.",
+  tell:"Tell to notice: the only highlight on the page is on the claim; colour is spent once, on purpose."}
+];
+let era="directed", colour="Fog", ordered=false;
+const switcher=document.getElementById("switcher");
+ERAS.forEach((e,i)=>{
+  const b=document.createElement("button"); b.type="button"; b.dataset.era=e.id;
+  b.innerHTML=e.label+"<small>"+e.years+"</small>";
+  b.setAttribute("aria-pressed",e.id===era?"true":"false");
+  b.addEventListener("click",()=>setEra(e.id));
+  b.addEventListener("keydown",ev=>{
+    if(ev.key==="ArrowRight"||ev.key==="ArrowLeft"){ev.preventDefault();
+      const n=(i+(ev.key==="ArrowRight"?1:ERAS.length-1))%ERAS.length;
+      setEra(ERAS[n].id); switcher.children[n].focus();}});
+  switcher.appendChild(b);
+});
+function setEra(id){era=id;
+  [...switcher.children].forEach(b=>b.setAttribute("aria-pressed",b.dataset.era===id?"true":"false"));
+  render();}
+function productHTML(){
+  const cls=colour==="Fog"?"fog":"charcoal";
+  return `<div class="product ${cls}" role="img" aria-label="Northlight Buds case and earbuds in ${colour}, drawn in CSS">
+    <div class="bud"></div><div class="case"></div><div class="bud r"></div></div>`;
+}
+function buyHTML(){
+  return `<div class="colours" role="radiogroup" aria-label="Colour">
+    ${["Fog","Charcoal"].map(c=>`<label><input type="radio" name="colour" value="${c}" ${colour===c?"checked":""}>
+      <span class="swatch ${c==="Fog"?"sw-fog":"sw-char"}"></span>${c}</label>`).join("")}
+  </div>
+  <p class="fineprint">In the box: ${P.box}<br>${P.ship}</p>
+  <div class="actions">
+    <button type="button" data-act="buy">Buy ${colour} — ${P.price}</button>
+    ${ordered?`<button type="button" class="secondary" data-act="undo">Undo order</button>`:""}
+  </div>
+  ${ordered?`<p class="state" role="status">✓ Ordered: Northlight Buds in ${colour}, ${P.price}. Free delivery in 2–4 days; 45 days to change your mind.</p>`:""}`;
+}
+function storyHTML(){
+  const ai=era==="ai",cream=era==="cream",flat=era==="flat",saas=era==="saas",dir=era==="directed";
+  const hero = ai
+    ? `<section><span class="pill">✨ Introducing Northlight Buds</span>
+       <h3>Elevate your <span class="grad">listening experience</span> 🎧</h3>
+       <p class="claim">${P.claim}</p>${productHTML()}
+       <p class="price">${P.price}</p>
+       <div class="actions"><button type="button" data-act="buy">Get yours today 🚀</button></div></section>`
+    : cream
+    ? `<section><div class="eyebrow">Northlight Audio — 01</div>
+       <h3>Quiet, <em>carried</em> well.</h3><p class="claim">${P.claim}</p>${productHTML()}
+       <p class="price">${P.price}</p>
+       <div class="actions"><button type="button" data-act="buy">Buy Northlight Buds</button></div></section>`
+    : dir
+    ? `<section><div class="brandline"><span>${P.maker}</span><span>${P.price} · free shipping</span></div>
+       <div class="hero-grid"><div>
+       <h3>Northlight Buds.<br><span class="hl">32 hours of quiet.</span></h3>
+       <p class="claim">${P.claim}</p>
+       <div class="colours" role="radiogroup" aria-label="Colour">${["Fog","Charcoal"].map(c=>`
+         <label><input type="radio" name="colour-hero" value="${c}" ${colour===c?"checked":""}>
+         <span class="swatch ${c==="Fog"?"sw-fog":"sw-char"}"></span>${c}</label>`).join("")}
+       </div>
+       <div class="actions"><button type="button" data-act="buy">Buy ${colour} — ${P.price}</button></div>
+       <p class="ship-line">Free shipping · delivery in 2–4 days · 45-day returns</p>
+       </div><div>${productHTML()}</div></div></section>`
+    : flat
+    ? `<div class="appbar"><h3>Northlight Store</h3><span>${P.price}</span></div>
+       <section><h3>${P.name}</h3><p class="claim">${P.claim}</p>${productHTML()}
+       <p class="price">${P.price}</p>
+       <div class="actions"><button type="button" data-act="buy">Buy</button></div></section>`
+    : saas
+    ? `<section class="glow"><h3>${P.name}</h3><p class="claim">${P.claim}</p>${productHTML()}
+       <p class="price">${P.price}</p>
+       <div class="actions"><button type="button" data-act="buy">Buy now</button></div></section>`
+    : `<section><h3>${P.name}</h3><p class="claim">${P.claim}</p>${productHTML()}
+       <p class="price">${P.price}</p>
+       <div class="actions"><button type="button" data-act="buy">Buy Northlight Buds</button></div></section>`;
+  const feats = ai
+    ? `<section><div class="cards">
+       <div class="card"><span class="ico">🔋</span><div class="bignum">${P.battery}</div><p class="sub">${P.batterySub}</p></div>
+       <div class="card"><span class="ico">🔇</span><div class="bignum">${P.quiet}</div><p class="sub">${P.quietSub}</p></div>
+       <div class="card"><span class="ico">⚡</span><div class="bignum">${P.charge}</div><p class="sub">${P.chargeSub}</p></div>
+       </div></section>`
+    : saas
+    ? `<section><div class="bento">
+       <div class="tile"><div class="bignum">${P.battery}</div><p class="sub">${P.batterySub}</p></div>
+       <div class="tile"><div class="bignum">${P.quiet}</div><p class="sub">${P.quietSub}</p></div>
+       <div class="tile"><div class="bignum">${P.charge}</div><p class="sub">${P.chargeSub}</p></div>
+       </div></section>`
+    : `<section>${cream?`<div class="eyebrow">02 // Battery</div>`:""}
+       <div class="bignum">${P.battery}</div><p class="sub">${P.batterySub}</p></section>
+       <section>${cream?`<div class="eyebrow">03 // Quiet</div>`:""}
+       <div class="bignum">${P.quiet}</div><p class="sub">${P.quietSub}</p></section>
+       <section>${cream?`<div class="eyebrow">04 // Fast charge</div>`:""}
+       <div class="bignum">${P.charge}</div><p class="sub">${P.chargeSub}</p></section>`;
+  const buy = `<section>${cream?`<div class="eyebrow">05 // Yours</div>`:""}
+    <h3>${ai?"✨ Make them yours":dir?"Pick a colour. That's the whole form.":"Make them yours"}</h3>
+    ${productHTML()}${buyHTML()}</section>`;
+  return `<div class="story">${hero}${feats}${buy}</div>`;
+}
+function render(){
+  const e=ERAS.find(x=>x.id===era);
+  document.getElementById("caption").innerHTML=
+    `<h2>${e.title}</h2><p>${e.opt}</p><p>${e.cost}</p><p class="tell">${e.tell}</p>`;
+  const stage=document.getElementById("stage");
+  stage.innerHTML=`<div class="era-${era}">${storyHTML()}</div>`;
+  stage.querySelectorAll("[data-act]").forEach(b=>b.addEventListener("click",()=>{
+    if(b.dataset.act==="buy")ordered=true;
+    if(b.dataset.act==="undo")ordered=false;
+    render();
+  }));
+  stage.querySelectorAll('input[name="colour"],input[name="colour-hero"]').forEach(r=>
+    r.addEventListener("change",()=>{colour=r.value;render();}));
+}
+render();
+</script>
+</body>
+</html>

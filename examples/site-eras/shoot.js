@@ -3,6 +3,10 @@
 const path = require('path');
 const { chromium } = require(path.join(__dirname, '..', '..', '.tools', 'node_modules', 'playwright-core'));
 const SHOTS = [
+  'site-1995-html.png',
+  'site-2000-portal.png',
+  'site-2005-web2.png',
+  'site-2008-mobile.png',
   'site-2011-skeuo.png',
   'site-2015-flat.png',
   'site-2021-saas.png',

@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Specialist iteration — dashboard</title>
+<style>
+  :root{--ink:#111;--paper:#fff;--cobalt:#1d3fbf;--rule:#111;--muted:#555}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--paper);color:var(--ink);
+    font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;line-height:1.45}
+  header,main,footer{max-width:880px;margin:0 auto;padding:0 20px}
+  header{padding-top:36px;border-bottom:3px solid var(--rule);padding-bottom:18px}
+  .kicker{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--cobalt);font-weight:700}
+  h1{font-size:clamp(28px,5vw,44px);line-height:1.05;margin:8px 0 10px;letter-spacing:-.02em}
+  .lede{max-width:62ch;color:#222;margin:0}
+  .lede b{background:#ffe45c;padding:0 3px}
+  nav.switcher{display:flex;flex-wrap:wrap;gap:0;margin:22px 0 0;border:2px solid var(--rule)}
+  nav.switcher button{flex:1 1 30%;appearance:none;background:#fff;border:0;border-right:1px solid #ccc;
+    border-bottom:1px solid #ccc;padding:10px 8px;font:inherit;font-size:13px;font-weight:600;cursor:pointer;text-align:left}
+  nav.switcher button small{display:block;font-weight:400;color:var(--muted)}
+  nav.switcher button[aria-pressed="true"]{background:var(--ink);color:#fff}
+  nav.switcher button[aria-pressed="true"] small{color:#ddd}
+  nav.switcher button:focus-visible,.stage button:focus-visible,.stage input:focus-visible{outline:3px solid var(--cobalt);outline-offset:2px}
+  .caption{border-left:4px solid var(--cobalt);padding:4px 0 4px 14px;margin:20px 0}
+  .caption h2{margin:0 0 4px;font-size:20px}
+  .caption p{margin:3px 0;max-width:68ch}
+  .caption .tell{color:var(--cobalt);font-weight:600}
+  .stage{margin:0 0 28px}
+  footer{border-top:1px solid #ccc;padding:16px 20px 40px;color:var(--muted);font-size:14px}
+  .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+
+  /* ---------- shared briefing skeleton ---------- */
+  .brief{padding:22px}
+  .brief h3{margin:0}
+  .brief .sync{font-size:13px;opacity:.75}
+  .stats{display:flex;flex-wrap:wrap;gap:14px;margin:16px 0}
+  .stat b{font-size:30px;display:block;line-height:1.1}
+  .stat span{font-size:13px;opacity:.75}
+  .issues{margin:14px 0;padding-left:18px}
+  .decision{margin-top:18px;padding:16px}
+  .decision p{margin:6px 0}
+  .actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+  .actions button{font:inherit;font-weight:600;padding:10px 16px;cursor:pointer}
+  .state{font-weight:700;margin-top:12px}
+  .editbox{margin-top:12px;display:none;gap:14px;flex-wrap:wrap;align-items:center}
+  .editbox.open{display:flex}
+  .prov{font-size:12px;opacity:.7;margin-top:14px}
+
+  /* ---------- 1 skeuomorphic ~2011 ---------- */
+  .era-skeuo{background:linear-gradient(#7a5a3a,#5d422a);border-radius:14px;box-shadow:inset 0 1px 0 #a67c52,0 10px 24px rgba(0,0,0,.35);
+    color:#2b1d10;font-family:Georgia,"Times New Roman",serif}
+  .era-skeuo .brief{background:linear-gradient(#fdf6e3,#f3e5c3);margin:14px;border-radius:8px;
+    box-shadow:inset 0 0 40px rgba(160,120,60,.35),0 2px 6px rgba(0,0,0,.4)}
+  .era-skeuo h3{font-size:26px;text-shadow:0 1px 0 #fff}
+  .era-skeuo .stat{background:linear-gradient(#fffdf4,#efe0bb);border:1px solid #c9ab72;border-radius:8px;
+    padding:10px 14px;box-shadow:inset 0 1px 0 #fff,0 1px 3px rgba(0,0,0,.25)}
+  .era-skeuo .decision{background:linear-gradient(#fff8e6,#f6e7c4);border:1px solid #c9ab72;border-radius:8px;box-shadow:inset 0 1px 0 #fff}
+  .era-skeuo .actions button{border-radius:18px;border:1px solid #6b4e26;color:#fff;text-shadow:0 -1px 0 rgba(0,0,0,.4);
+    background:linear-gradient(#8fbf5a,#5d8a35);box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 2px 4px rgba(0,0,0,.35)}
+  .era-skeuo .actions button.secondary{background:linear-gradient(#b9c4cc,#7d8b94)}
+  .era-skeuo .actions button.danger{background:linear-gradient(#d98a6a,#a34d2a)}
+
+  /* ---------- 2 flat / Material ~2015 ---------- */
+  .era-flat{background:#eceff1;color:#263238;font-family:Roboto,"Helvetica Neue",Arial,sans-serif;border-radius:2px}
+  .era-flat .brief{padding:0 0 22px}
+  .era-flat .appbar{background:#00897b;color:#fff;padding:16px 22px;box-shadow:0 2px 4px rgba(0,0,0,.3)}
+  .era-flat .appbar h3{font-size:20px;font-weight:500}
+  .era-flat .pad{padding:18px 22px 0}
+  .era-flat .stat,.era-flat .decision{background:#fff;border-radius:2px;box-shadow:0 1px 3px rgba(0,0,0,.24);padding:14px 16px}
+  .era-flat .stat b{color:#00897b;font-weight:500}
+  .era-flat .actions button{border:0;border-radius:2px;text-transform:uppercase;font-size:13px;letter-spacing:.06em;
+    background:#00897b;color:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);padding:10px 18px}
+  .era-flat .actions button.secondary{background:#fff;color:#00897b}
+  .era-flat .actions button.danger{background:#fff;color:#c62828}
+
+  /* ---------- 3 SaaS dark bento ~2021 ---------- */
+  .era-saas{background:#08090a;color:#e6e6e6;border:1px solid #26282b;border-radius:16px;position:relative;overflow:hidden;
+    font-family:Inter,"Helvetica Neue",Arial,sans-serif}
+  .era-saas::before{content:"";position:absolute;inset:-40% -20% auto;height:70%;
+    background:radial-gradient(closest-side,rgba(94,106,210,.45),transparent);pointer-events:none}
+  .era-saas .brief{position:relative}
+  .era-saas h3{font-size:24px;letter-spacing:-.02em;background:linear-gradient(#fff,#9a9da3);
+    -webkit-background-clip:text;background-clip:text;color:transparent}
+  .era-saas .stat,.era-saas .decision{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.09);
+    border-radius:12px;padding:14px 16px;backdrop-filter:blur(6px)}
+  .era-saas .stat{flex:1 1 140px}
+  .era-saas .actions button{border-radius:8px;border:1px solid rgba(255,255,255,.16);background:#5e6ad2;color:#fff}
+  .era-saas .actions button.secondary{background:transparent}
+  .era-saas .actions button.danger{background:transparent;color:#ff8a80}
+
+  /* ---------- 4 undirected AI default (deliberate) ---------- */
+  .era-ai{background:linear-gradient(135deg,#4f46e5,#9333ea 55%,#ec4899);color:#1f2430;border-radius:24px;
+    font-family:Inter,"Helvetica Neue",Arial,sans-serif;padding:10px}
+  .era-ai .brief{background:rgba(255,255,255,.94);border-radius:20px;text-align:center}
+  .era-ai .pill{display:inline-block;background:#eef2ff;color:#4f46e5;border-radius:999px;padding:4px 12px;font-size:12px;font-weight:700}
+  .era-ai h3{font-size:30px;letter-spacing:-.02em}
+  .era-ai h3 .grad{background:linear-gradient(90deg,#6366f1,#ec4899);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .era-ai .stats{justify-content:center}
+  .era-ai .stat{background:#fff;border:1px solid #e5e7eb;border-radius:16px;padding:16px;flex:1 1 130px;
+    box-shadow:0 8px 24px rgba(99,102,241,.15)}
+  .era-ai .stat .ico{display:inline-block;background:#eef2ff;border-radius:10px;padding:6px 9px;margin-bottom:8px}
+  .era-ai .issues{text-align:left;max-width:46ch;margin:14px auto}
+  .era-ai .decision{background:#fff;border:1px solid #e5e7eb;border-radius:16px;box-shadow:0 8px 24px rgba(99,102,241,.15)}
+  .era-ai .actions{justify-content:center}
+  .era-ai .actions button{border:0;border-radius:999px;color:#fff;background:linear-gradient(90deg,#6366f1,#a855f7)}
+  .era-ai .actions button.secondary{background:#fff;color:#4f46e5;border:1px solid #c7d2fe}
+  .era-ai .actions button.danger{background:#fff;color:#db2777;border:1px solid #fbcfe8}
+
+  /* ---------- 5 over-correction ---------- */
+  .era-cream{background:#fbf9f5;color:#33302a;border:1px solid #e7ded2;border-radius:6px;
+    font-family:Georgia,"Times New Roman",serif}
+  .era-cream .eyebrow{font-family:ui-monospace,Menlo,monospace;font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:#b0552f}
+  .era-cream h3{font-size:32px;font-weight:400}
+  .era-cream h3 em{color:#b0552f}
+  .era-cream .stat{border-top:1px solid #e7ded2;padding-top:10px;flex:1 1 130px}
+  .era-cream .stat b{font-weight:400}
+  .era-cream .decision{border:1px solid #e7ded2;border-radius:6px;background:#fffdf9}
+  .era-cream .actions button{border-radius:999px;border:1px solid #b0552f;background:#b0552f;color:#fbf9f5;font-family:inherit}
+  .era-cream .actions button.secondary{background:transparent;color:#b0552f}
+  .era-cream .actions button.danger{background:transparent;color:#6b665c;border-color:#cfc6b8}
+
+  /* ---------- 6 directed modern ---------- */
+  .era-directed{background:#fff;color:#141414;border:2px solid #141414;border-radius:4px;
+    font-family:"Helvetica Neue",Helvetica,Arial,sans-serif}
+  .era-directed .brief{padding:0}
+  .era-directed .head{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:baseline;
+    padding:18px 22px 12px;border-bottom:1px solid #141414}
+  .era-directed h3{font-size:22px;letter-spacing:-.01em}
+  .era-directed .verdict{background:#ffe45c;font-weight:700;padding:2px 8px}
+  .era-directed .pad{padding:6px 22px 22px}
+  .era-directed .stats{border-bottom:1px solid #ddd;padding-bottom:14px}
+  .era-directed .stat{flex:1 1 120px}
+  .era-directed .stat b{font-size:26px}
+  .era-directed .decision{border:2px solid #141414;border-radius:4px;padding:16px;background:#fff}
+  .era-directed .decision .risk{font-weight:700;color:#b3261e}
+  .era-directed .actions button{border:2px solid #141414;border-radius:4px;background:#1d3fbf;color:#fff}
+  .era-directed .actions button.secondary{background:#fff;color:#141414}
+  .era-directed .actions button.danger{background:#fff;color:#b3261e;border-color:#b3261e}
+  .era-directed .prov{opacity:1;color:#444}
+  .era-directed .decision{margin-top:14px}
+  .era-directed .hint{font-size:13.5px;color:#444;margin-top:10px}
+  .era-directed .also{margin-top:18px}
+  .era-directed .also h4{margin:0 0 8px;font-size:12px;letter-spacing:.12em;text-transform:uppercase}
+  .era-directed .issues{list-style:none;padding:0;margin:0}
+  .era-directed .issues li{border-left:4px solid #b3261e;padding:6px 0 6px 12px;margin:0 0 8px;font-weight:600}
+  .era-directed .stats{border-bottom:0;border-top:1px solid #ddd;padding-top:14px;margin-top:18px}
+  .era-directed .stat b{font-size:22px}
+  .era-directed .stat.split b{font-size:19px;white-space:nowrap}
+  .era-directed .actions button.danger{color:#141414;border-color:#141414}
+  @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+
+  /* specialist-iteration variant: standalone, directed treatment + critique changes only.
+     Gallery chrome hidden; see ../critiques/. */
+  header,footer,nav.switcher,.caption{display:none!important}
+  main{padding-top:20px}
+</style>
+</head>
+<body>
+<header>
+  <div class="kicker">Example 0 · Era gallery</div>
+  <h1>Same briefing, six ages.</h1>
+  <p class="lede">One locked sample statement — Devon, Park Street Goods, 6:30 AM,
+  14 orders, 5 zero-stock listings still live — rendered in the design language of
+  six eras. The data never changes. <b>Only the decisions do.</b>
+  Switch eras; your approve/edit/reject choice carries across, because it's the same product moment.</p>
+  <nav class="switcher" id="switcher" aria-label="Design era"></nav>
+</header>
+<main>
+  <section class="caption" id="caption" aria-live="polite"></section>
+  <section class="stage" id="stage"></section>
+</main>
+<footer>
+  Fictional data from the public modern-dashboard-briefing-concepts demo.
+  Statement, tasks and scoring: SAMPLE-STATEMENT.md and docs/rubric.md in this repo.
+  Era 4 is deliberately the undirected default; every other era is a choice someone made.
+</footer>
+<script>
+"use strict";
+const DATA = {
+  store:"Devon · Park Street Goods", time:"6:30 AM",
+  sync:"812 SKUs · 5 channels · last synced 6:30 AM",
+  orders:"14", revenue:"$1,240", split:"11 web · 2 Amazon · 1 eBay",
+  issues:["3 orders past their shipping deadline from yesterday",
+          "Walmart channel connection down since 11 PM"],
+  risk:"5 SKUs at zero stock, still live on channels",
+  named:"Leather Weekender Bag — live on 3 channels, 0 on the shelf",
+  prov:"Source: inventory + orders synced 6:30 AM. Fictional demo data."
+};
+const ERAS = [
+ {id:"skeuo",label:"Texture",years:"~2011 · skeuomorphic",
+  title:"Texture taught people touch.",
+  opt:"Optimised for: learnability. Leather, paper and gloss told new touchscreen users what things were and what could be pressed.",
+  cost:"Costs: heavy assets, dated metaphors, layouts that fight responsive screens. The warmth is real; so is the clutter around the decision.",
+  tell:"Tell to notice: every surface imitates a material, including ones that never existed."},
+ {id:"flat",label:"Flat system",years:"~2015 · Material",
+  title:"Flat became a system.",
+  opt:"Optimised for: consistency at scale. One grid, one spacing scale, elevation and motion rules every team could share.",
+  cost:"Costs: distinctiveness. When everyone's buttons obey the same physics, products start to look like siblings. Flat also hid some affordances.",
+  tell:"Tell to notice: the app bar and floating cards could belong to any company on earth."},
+ {id:"saas",label:"SaaS dark",years:"~2021 · Linear look",
+  title:"Precision, copied.",
+  opt:"Optimised for: signalling engineering quality — near-black, hairline borders, one neutral grotesque, a glow, bento tiles.",
+  cost:"Costs: it stopped signalling any particular company. By 2022 it signalled 'startup'. Dark-by-default also taxes a 6:30 AM stock decision.",
+  tell:"Tell to notice: gradient headline text and glass tiles doing no informational work."},
+ {id:"ai",label:"AI default",years:"undirected · deliberate",
+  title:"Nobody decided anything.",
+  opt:"Optimised for: the average of everything the model has seen. Inter, indigo-to-pink gradient, sparkles, three identical cards, centred hero.",
+  cost:"Costs: trust. The decision Devon must make is dressed like a marketing page; invented-feeling chrome makes real numbers feel invented too.",
+  tell:"Tell to notice: ✨ and emoji icons, pill badges marking nothing, copy that says 'supercharge' about a stock problem."},
+ {id:"cream",label:"Over-correction",years:"~2026 · cream/serif",
+  title:"Fleeing purple, landing in cream.",
+  opt:"Optimised for: not looking like era 4. Warm paper, editorial serif, terracotta, monospace captions.",
+  cost:"Costs: it's already a template. The smell was never the colour; it's the default. Calm type also softens an urgent risk.",
+  tell:"Tell to notice: the italic serif accent word and mono eyebrow — this year's sparkle."},
+ {id:"directed",label:"Directed",years:"decisions made",
+  title:"Decisions, on purpose.",
+  opt:"Optimised for: Devon's six tasks. Verdict first, risk next to its decision, provenance next to the numbers, one accent with a job.",
+  cost:"Costs: someone had to decide — type, colour roles, what to leave out — and write it down so tools and teammates repeat it.",
+  tell:"Tell to notice: every flourish passes the motivated-move test, or it isn't there."}
+];
+let era = "directed";
+let decision = null; // null | {kind:"approved"} | {kind:"edited",dur} | {kind:"rejected"}
+let editing = false;
+
+const switcher = document.getElementById("switcher");
+ERAS.forEach((e,i)=>{
+  const b=document.createElement("button");
+  b.type="button"; b.dataset.era=e.id;
+  b.innerHTML = e.label + "<small>"+e.years+"</small>";
+  b.setAttribute("aria-pressed", e.id===era ? "true":"false");
+  b.addEventListener("click",()=>setEra(e.id));
+  b.addEventListener("keydown",ev=>{
+    if(ev.key==="ArrowRight"||ev.key==="ArrowLeft"){
+      ev.preventDefault();
+      const n=(i+(ev.key==="ArrowRight"?1:ERAS.length-1))%ERAS.length;
+      setEra(ERAS[n].id); switcher.children[n].focus();
+    }});
+  switcher.appendChild(b);
+});
+function setEra(id){ era=id; editing=false;
+  [...switcher.children].forEach(b=>b.setAttribute("aria-pressed", b.dataset.era===id?"true":"false"));
+  render();
+}
+function stateText(){
+  if(!decision) return "";
+  if(decision.kind==="approved") return "✓ Listings paused. The 5 zero-stock products are no longer for sale.";
+  if(decision.kind==="edited") return "✓ Listings paused "+decision.dur+". You can change this any time.";
+  return "⚠ Kept live. The next Weekender Bag order will oversell — expect a refund.";
+}
+function briefHTML(){
+  const ai = era==="ai", cream = era==="cream", flat = era==="flat", dir = era==="directed";
+  const head = ai
+    ? `<span class="pill">✨ AI Morning Briefing</span><h3>Good morning, Devon! <span class="grad">Supercharge your store</span> 🚀</h3><div class="sync">${DATA.sync}</div>`
+    : cream
+    ? `<div class="eyebrow">01 // Morning briefing — ${DATA.time}</div><h3>Before the doors <em>open</em></h3><div class="sync">${DATA.store} · ${DATA.sync}</div>`
+    : dir
+    ? `<div class="head"><h3>${DATA.store} — ${DATA.time}</h3><span class="verdict">1 decision before opening</span></div><div class="pad"><div class="sync">${DATA.sync}</div>`
+    : flat
+    ? `<div class="appbar"><h3>Morning Briefing</h3><div class="sync">${DATA.store} · ${DATA.time}</div></div><div class="pad"><div class="sync">${DATA.sync}</div>`
+    : `<h3>${DATA.store}</h3><div class="sync">Morning briefing · ${DATA.time} · ${DATA.sync}</div>`;
+  const ico = ai ? ["📦","💰","🛒"] : ["","",""];
+  const stats = `<div class="stats">
+    <div class="stat">${ico[0]?`<span class="ico">${ico[0]}</span>`:""}<b>${DATA.orders} orders</b><span>overnight</span></div>
+    <div class="stat">${ico[1]?`<span class="ico">${ico[1]}</span>`:""}<b>${DATA.revenue}</b><span>revenue</span></div>
+    <div class="stat split">${ico[2]?`<span class="ico">${ico[2]}</span>`:""}<b>${DATA.split}</b><span>where they came from</span></div></div>`;
+  const issues = `<ul class="issues">${DATA.issues.map(i=>`<li>${i}</li>`).join("")}</ul>`;
+  const decisionBox = `<div class="decision">
+    <p class="${dir?"risk":""}"><strong>${ai?"✨ Smart insight: ":""}${DATA.risk}.</strong></p>
+    <p>${DATA.named}. The next order for it oversells: a refund and an unhappy customer.</p>
+    <p><strong>Recommendation: pause the 5 listings.</strong></p>
+    <div class="actions">
+      <button type="button" data-act="approve">Approve pause</button>
+      <button type="button" class="secondary" data-act="edit" aria-expanded="${editing}">Edit pause…</button>
+      <button type="button" class="danger" data-act="reject">Reject — keep live</button>
+      ${decision?`<button type="button" class="secondary" data-act="undo">Undo</button>`:""}
+    </div>
+    <div class="editbox ${editing?"open":""}" role="group" aria-label="Pause duration">
+      <label><input type="radio" name="dur" value="for 24 hours" checked> Pause 24 hours</label>
+      <label><input type="radio" name="dur" value="until restock"> Pause until restock</label>
+      <button type="button" data-act="apply-edit">Apply</button>
+    </div>
+    ${decision?`<p class="state" role="status">${stateText()}</p>`:`<p class="hint">Edit means pause for 24 hours, or until restock. You can undo after deciding.</p>`}
+  </div>`;
+  const prov = `<p class="prov">${DATA.prov}</p>`;
+  const close = (flat||dir) ? "</div>" : "";
+  return dir?`<div class="brief">${head}${decisionBox}<div class="also"><h4>Also before opening</h4>${issues}</div>${stats}${prov}${close}</div>`:`<div class="brief">${head}${stats}${issues}${decisionBox}${prov}${close}</div>`;
+}
+function render(){
+  const e = ERAS.find(x=>x.id===era);
+  document.getElementById("caption").innerHTML =
+    `<h2>${e.title}</h2><p>${e.opt}</p><p>${e.cost}</p><p class="tell">${e.tell}</p>`;
+  const stage=document.getElementById("stage");
+  stage.innerHTML = `<div class="era-${era}">${briefHTML()}</div>`;
+  stage.querySelectorAll("[data-act]").forEach(b=>b.addEventListener("click",()=>{
+    const act=b.dataset.act;
+    if(act==="approve"){decision={kind:"approved"};editing=false;}
+    if(act==="reject"){decision={kind:"rejected"};editing=false;}
+    if(act==="edit"){editing=!editing;}
+    if(act==="undo"){decision=null;editing=false;}
+    if(act==="apply-edit"){
+      const dur=stage.querySelector('input[name="dur"]:checked').value;
+      decision={kind:"edited",dur};editing=false;
+    }
+    render();
+  }));
+}
+render();
+</script>
+</body>
+</html>

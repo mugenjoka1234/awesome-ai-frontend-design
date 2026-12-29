@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Who composes the screen — architecture diagrams</title>
+<style>
+  :root{--ink:#141414;--paper:#fff;--blue:#2447F9;--muted:#555;--wash:#eef1ff;--risk:#b3261e}
+  *{box-sizing:border-box}
+  body{margin:0;background:#f4f2ec;color:var(--ink);
+    font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;line-height:1.4}
+  header,main{max-width:960px;margin:0 auto;padding:0 20px}
+  header{padding:36px 20px 6px}
+  .kicker{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--blue);font-weight:700}
+  h1{font-size:clamp(28px,5vw,42px);line-height:1.05;margin:8px 0;letter-spacing:-.02em}
+  .lede{max-width:64ch;margin:0 0 8px}
+  main{padding-bottom:48px}
+  .diagram{background:var(--paper);border:2px solid var(--ink);border-radius:4px;
+    padding:22px 24px 18px;margin:26px 0}
+  .dhead{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:baseline;
+    border-bottom:1px solid var(--ink);padding-bottom:10px;margin-bottom:18px}
+  .dhead h2{font-size:23px;margin:0;letter-spacing:-.01em}
+  .tag{font-size:11px;letter-spacing:.09em;text-transform:uppercase;font-weight:700;
+    border:1.5px solid var(--ink);padding:2px 8px;border-radius:3px}
+  .tag.blue{background:var(--blue);border-color:var(--blue);color:#fff}
+  .dhead p{flex:1 1 100%;margin:2px 0 0;color:#222;max-width:72ch}
+  .flow{display:flex;align-items:stretch;gap:0}
+  .node{flex:1 1 0;border:2px solid var(--ink);border-radius:4px;padding:12px 14px;background:#fff;min-width:0}
+  .node .role{font-size:11px;letter-spacing:.1em;text-transform:uppercase;font-weight:700;color:var(--blue)}
+  .node h3{font-size:16.5px;margin:3px 0 5px;line-height:1.2}
+  .node p{margin:0;font-size:13.5px;color:#333}
+  .node.payload{background:var(--wash)}
+  .node code{display:block;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;
+    line-height:1.55;margin-top:8px;white-space:pre-wrap;word-break:break-word;color:var(--ink)}
+  .arrow{flex:0 0 34px;display:flex;align-items:center;justify-content:center;
+    color:var(--blue);font-size:22px;font-weight:700}
+  .boundary{flex:2.15 1 0;border:2px dashed var(--risk);border-radius:4px;
+    padding:22px 14px 14px;position:relative;display:flex;align-items:stretch;min-width:0}
+  .boundary .blabel{position:absolute;top:-11px;left:12px;background:#fff;padding:0 8px;
+    font-size:11px;letter-spacing:.09em;text-transform:uppercase;font-weight:700;color:var(--risk)}
+  .return{margin-top:16px;border-top:1.5px solid var(--ink);padding-top:10px;
+    display:flex;flex-wrap:wrap;gap:6px 14px;align-items:baseline}
+  .return .rlabel{font-size:11px;letter-spacing:.1em;text-transform:uppercase;font-weight:700;color:var(--blue)}
+  .return code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12.5px;
+    background:#f2f2f2;border:1px solid #ccc;padding:2px 8px;border-radius:3px}
+  .return p{margin:0;font-size:13.5px;color:#333;flex:1 1 260px}
+  .note{margin:12px 0 0;font-size:13.5px;color:var(--muted)}
+  .note b{color:var(--ink)}
+  @media (max-width:720px){
+    .flow,.boundary{flex-direction:column}
+    .arrow{transform:rotate(90deg);flex-basis:30px}
+    .boundary{padding-top:24px}
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="kicker">Control models · Architecture</div>
+  <h1>What crosses the wire, who renders it, how the click gets back.</h1>
+  <p class="lede">One diagram per control model, then one per framework family.
+  Read left to right: agent, payload, renderer, user. The dashed red line is
+  the trust boundary — the point past which the agent's output is treated as
+  untrusted input. The bottom row is the return path. Status as of Dec 2026;
+  detail in <code>../../docs/frameworks-deep-dive.md</code>.</p>
+</header>
+<main id="main"></main>
+<script>
+"use strict";
+const D = [
+ /* ---------- the three control models ---------- */
+ {id:"model-controlled",title:"Controlled",tag:"Control model 1 of 3",
+  sub:"The agent chooses from components you already built, and fills in the data. Layout was decided by a developer, in advance.",
+  agent:["Agent","Picks a tool","Chooses which pre-built component appears; supplies its arguments. Cannot invent a layout."],
+  payload:["What crosses","A tool call","A name plus typed arguments. Data only — never markup, never code.",
+    'show_decision_card({\n  risk: "5 SKUs at zero stock",\n  options: ["approve","edit","reject"] })'],
+  boundary:"Trust boundary: the tool schema",
+  renderer:["Host renderer","Your component","The component the tool name maps to, written and styled by your team."],
+  user:["User","Your screen","Brand and accessibility are entirely yours — because every pixel is."],
+  ret:["tool result: { action: \"approve\" }","The click returns as the tool's result. Your code validates it before anything side-effecting runs."],
+  note:"<b>Ceiling:</b> the moment needs a shape nobody pre-built, and the agent squeezes it into the nearest card — or falls back to text."},
+ {id:"model-declarative",title:"Declarative",tag:"Control model 2 of 3",
+  sub:"The agent describes a layout as data, restricted to a catalog you approved. Your renderer turns the description into native components.",
+  agent:["Agent","Composes","Decides order, grouping and emphasis at runtime — from approved parts only."],
+  payload:["What crosses","A layout description","Component types, nesting and data bindings. No code crosses the wire.",
+    '{ type: "DecisionCard",\n  risk: { path: "/risk" },\n  children: ["actions"] }'],
+  boundary:"Trust boundary: the catalog",
+  renderer:["Host renderer","Catalog → native widgets","Maps each type to your design system. A type outside the catalog is rejected, visibly."],
+  user:["User","Composed screen","Native feel, your brand — assembled per request instead of per release."],
+  ret:["action event: { component: \"decision\", action: \"approve\" }","Actions return as events naming the component. Copy inside components can still be model-authored; the catalog constrains structure, not wording."],
+  note:"<b>Ceiling:</b> catalog quality. A generic catalog looks generic through any protocol; designing the parts list is the product work."},
+ {id:"model-open-ended",title:"Open-ended",tag:"Control model 3 of 3",
+  sub:"A complete mini-app — HTML, CSS, JavaScript — runs in a sandboxed iframe. The app's author decided every pixel; the host only frames it.",
+  agent:["Server / app author","Ships an app","Not the agent at runtime: a developer wrote this interface in advance, in full."],
+  payload:["What crosses","The app itself","HTML/JS plus the data the host sends in. Maximum freedom, maximum duplication.",
+    'ui://briefing/app.html\n+ structuredContent:\n  { orders: 14, risk: "…" }'],
+  boundary:"Trust boundary: the sandbox",
+  renderer:["Sandboxed iframe","Someone else's code","Opaque origin: no host DOM, no cookies, no storage. Its own styles, its own accessibility — or lack of it."],
+  user:["User","A guest screen","Inside your chrome, but not of it. Host controls the frame and consent, nothing inside."],
+  ret:["message: { type: \"decision\", action: \"approve\" }","Only validated messages cross back. The host checks source and shape before honouring anything."],
+  note:"<b>Ceiling:</b> accessibility, brand consistency and performance are the widget author's problem, and the host cannot fix them."},
+
+ /* ---------- framework families ---------- */
+ {id:"fw-a2ui",title:"A2UI (Google)",tag:"Declarative · wire protocol",
+  sub:"An open protocol: the agent streams JSON messages naming components from a catalog the host registered; the host renders natively. 1.0, Nov 2026.",
+  agent:["Agent","Streams messages","createSurface, then components and data as separate channels. Rides A2A, AG-UI, MCP or any JSON carrier."],
+  payload:["What crosses","Surface + components + data model","Flat component list with IDs; properties bind to paths in a separate data model.",
+    'createSurface { catalogId }\nupdateComponents [ {id, type} ]\nupdateDataModel { path, value }'],
+  boundary:"Trust boundary: the host catalog",
+  renderer:["Host renderer","Native widgets","React, Angular, Lit, Flutter, SwiftUI (Jetpack Compose lagging). Unknown types are refused."],
+  user:["User","Native screen","Same agent, each platform's own components and design system."],
+  ret:["action event / callAgentFunction","1.0 adds bidirectional function calls with guards — a function can require a real user gesture. Data updates flow back down without re-sending layout."],
+  note:"<b>Watch:</b> Google-led governance, Android lag, no independent benchmarks yet. The catalog you design is still the ceiling."},
+ {id:"fw-json-render",title:"json-render (Vercel Labs)",tag:"Declarative · JS framework",
+  sub:"The same catalog idea as a JavaScript framework instead of a cross-platform protocol. Pre-1.0, fast-growing.",
+  agent:["Model (yours to call)","Emits a spec","The framework generates the catalog prompt; it does not call the model itself."],
+  payload:["What crosses","Flat JSON spec, patched live","A root plus an elements map; SpecStream JSONL patches fill it in as tokens arrive.",
+    '{ root: "briefing", elements: {\n  briefing: { type: "Card", … } } }\n+ JSONL patches'],
+  boundary:"Trust boundary: your catalog (Zod schemas)",
+  renderer:["Your registry","Your components","React, Vue, Svelte, Solid, React Native — even PDF and email from the same spec."],
+  user:["User","Composed screen","Assembles progressively instead of popping in whole."],
+  ret:["ordinary component event handlers","No protocol for the return path: actions are just your app code. State lives in your app, not in a shared channel."],
+  note:"<b>Watch:</b> 0.x breaking-change risk, JS-only, catalog coupled to your codebase. Speed of iteration is the trade you are making."},
+ {id:"fw-copilotkit-agui",title:"CopilotKit + AG-UI",tag:"Event pipe + controlled stack",
+  sub:"AG-UI is not a UI format — it is the typed event pipe under all three control models. CopilotKit is the batteries-included stack on top. AG-UI 1.0, Sep 2026.",
+  agent:["Any agent backend","Streams events","LangGraph, CrewAI, Mastra, PydanticAI, ADK… The client first sends messages, frontend tools, shared state, context."],
+  payload:["What crosses","~31 typed event types","Text, tool calls, shared-state patches, reasoning, approval pauses. Can carry A2UI or MCP Apps payloads inside.",
+    'RUN_STARTED · TEXT_MESSAGE\nTOOL_CALL · STATE_DELTA\nHUMAN_IN_THE_LOOP pause'],
+  boundary:"Trust boundary: your components + approval gates",
+  renderer:["CopilotKit / your UI","Controlled by default","Frontend tools render your components; declarative and iframe payloads also supported."],
+  user:["User","In your app","Chat, cards and approvals inside your product, styled by you."],
+  ret:["STATE_DELTA patches, both ways","Shared state is the point: agent and UI patch one state object instead of exchanging snapshots. Streams are resumable."],
+  note:"<b>Watch:</b> open protocol, but the ecosystem still leans on CopilotKit the company, with a commercial layer on top."},
+ {id:"fw-vercel-ai-sdk",title:"Vercel AI SDK tool parts",tag:"Controlled · React",
+  sub:"Generative UI as tool-call results rendered by your React components. The production path since RSC/streamUI was paused.",
+  agent:["Model","Calls tools","Chooses a tool and streams its input; the component for it already exists in your codebase."],
+  payload:["What crosses","Typed message parts","Each part carries tool name, streaming input, then output — with approval states before execution.",
+    'part: { type: "tool-show_card",\n  state: "input-streaming"\n       → "output-available" }'],
+  boundary:"Trust boundary: your tool implementations",
+  renderer:["Your React app","Switch on part type","Your components, your origin, your tokens. AI Elements if you want a starting set."],
+  user:["User","Chat + tool cards","Production chat today, in the stack most React teams already run."],
+  ret:["tool result returned to the model","Approvals gate side effects in your code. No shared-state protocol — syncing a dashboard with the agent is your work."],
+  note:"<b>Watch:</b> React/Next-centric, no catalog portability. Every new screen shape is a code change and a deploy."},
+ {id:"fw-assistant-ui",title:"assistant-ui",tag:"Controlled · chat primitives",
+  sub:"Not a protocol and not an agent stack: the chat surface itself, as composable React primitives copied into your project.",
+  agent:["Your runtime","AI SDK, LangGraph, AG-UI…","assistant-ui plugs into whichever runtime you already have; it does not replace it."],
+  payload:["What crosses","A message model","Streaming text, tool calls mapped to your components, approval cards, elicitation forms."],
+  boundary:"Trust boundary: your runtime + your components",
+  renderer:["Chat primitives","In your repo","Thread, composer, message parts — copied in via the shadcn registry, so you own and can edit the source."],
+  user:["User","Production chat","Streaming, autoscroll, keyboard and focus behaviour handled — the mechanics teams get wrong."],
+  ret:["structured answers, not typed \"yes\"","Approval cards and forms return decisions through the runtime's tool mechanism."],
+  note:"<b>Watch:</b> solves the chat surface, not composition. If chat is not your surface, it has little to offer."},
+ {id:"fw-mcp-apps",title:"MCP Apps + OpenAI Apps SDK",tag:"Open-ended · in other assistants",
+  sub:"An MCP server ships an interactive HTML interface; hosts — Claude, ChatGPT, VS Code and others — render it in a sandboxed iframe. First official MCP extension, stable Jan 2026.",
+  agent:["Your MCP server","Tools + a ui:// resource","ChatGPT implements the same standard; window.openai adds checkout, uploads, modals."],
+  payload:["What crosses","HTML app + three data channels","structuredContent (model + widget), content (model narration), _meta (widget-only — keep secrets from the model).",
+    '_meta.ui.resourceUri:\n  "ui://briefing"'],
+  boundary:"Trust boundary: sandbox + deny-by-default CSP",
+  renderer:["Host iframe","Your widget code","Host controls container, display modes and consent; you control everything inside the rectangle."],
+  user:["User","Inside someone else's assistant","Distribution you did not have to earn — in chrome you do not control."],
+  ret:["ui/* JSON-RPC tool calls, with consent","Auditable bridge calls back to your server; permissions declared up front. Not token-streamed UI."],
+  note:"<b>Watch:</b> accessibility is entirely the widget author's burden, and host extras erode the portability that makes the standard valuable."},
+ {id:"fw-thesys-c1",title:"Thesys C1",tag:"Hosted declarative · unverified",
+  sub:"A hosted API whose model returns a proprietary UI DSL their SDK renders. Status and pricing unverified — docs sat under /legacy/ paths in late 2026.",
+  agent:["Their hosted model","You send a prompt","OpenAI-compatible endpoint; the model, the DSL and the renderer are all theirs."],
+  payload:["What crosses","A proprietary DSL","Declarative in shape — a description, not code — but a language only their renderer speaks.",
+    'POST prompt → UI DSL\n(custom components via\n Zod schemas)'],
+  boundary:"Trust boundary: their cloud — you cannot inspect it",
+  renderer:["Their React SDK","Their primitives + yours","Themeable via tokens; default font Inter — the convergence tell, rented."],
+  user:["User","Chat that answers with UI","The fastest demo of the idea. Demo speed is what you are buying."],
+  ret:["through their API and SDK","Details unverified in the research. If the vendor pivots, your UI generation pivots with it."],
+  note:"<b>Watch:</b> high lock-in by construction. Verify current direction with the vendor before betting anything on it."},
+ {id:"fw-tambo",title:"Tambo",tag:"Controlled · shut down Oct 2026",
+  sub:"A React generative-UI toolkit whose cloud shut down 31 Oct 2026; repo archived, self-host only. Kept here for one idea worth stealing.",
+  agent:["Agent","Picks registered components","Components registered with Zod schemas; the agent streams their props."],
+  payload:["What crosses","Component choice + streamed props","Generative components render once; interactable components persist and update in place.",
+    'registerComponent({\n  name: "DecisionCard",\n  schema: z.object({…}) })'],
+  boundary:"Trust boundary: your components — and now, your backend",
+  renderer:["Your React app","Living components","An interactable stays mounted and addressable while the conversation continues around it."],
+  user:["User","Editable, persistent UI","The user keeps editing the thing instead of re-prompting the whole screen."],
+  ret:["component state updates","Both user and agent can keep changing the same mounted component — the distinction other controlled frameworks leave you to invent."],
+  note:"<b>Lesson:</b> maturity risk is not abstract; it has a date. Read Tambo for patterns, do not start a new build on it."}
+];
+function node(n, cls){
+  return `<div class="node ${cls||""}"><div class="role">${n[0]}</div><h3>${n[1]}</h3><p>${n[2]}</p>`+
+    (n[3]?`<code>${n[3]}</code>`:"")+`</div>`;
+}
+document.getElementById("main").innerHTML = D.map(d=>`
+ <section class="diagram" id="${d.id}">
+  <div class="dhead"><h2>${d.title}</h2><span class="tag blue">${d.tag}</span><p>${d.sub}</p></div>
+  <div class="flow">
+    ${node(d.agent)}
+    <div class="arrow" aria-hidden="true">→</div>
+    ${node(d.payload,"payload")}
+    <div class="arrow" aria-hidden="true">→</div>
+    <div class="boundary"><span class="blabel">${d.boundary}</span>
+      ${node(d.renderer)}
+      <div class="arrow" aria-hidden="true">→</div>
+      ${node(d.user)}
+    </div>
+  </div>
+  <div class="return"><span class="rlabel">↩ Action back</span><code>${d.ret[0]}</code><p>${d.ret[1]}</p></div>
+  <p class="note">${d.note}</p>
+ </section>`).join("");
+</script>
+</body>
+</html>

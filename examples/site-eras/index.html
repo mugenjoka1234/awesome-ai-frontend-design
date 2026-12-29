@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Same homepage, six ages — site eras</title>
+<title>Same homepage, ten ages — site eras</title>
 <style>
   :root{--ink:#111;--paper:#fff;--cobalt:#1d3fbf;--rule:#111;--muted:#555}
   *{box-sizing:border-box}
@@ -16,7 +16,7 @@
   .lede{max-width:62ch;color:#222;margin:0}
   .lede b{background:#ffe45c;padding:0 3px}
   nav.switcher{display:flex;flex-wrap:wrap;gap:0;margin:22px 0 0;border:2px solid var(--rule)}
-  nav.switcher button{flex:1 1 30%;appearance:none;background:#fff;border:0;border-right:1px solid #ccc;
+  nav.switcher button{flex:1 1 18%;appearance:none;background:#fff;border:0;border-right:1px solid #ccc;
     border-bottom:1px solid #ccc;padding:10px 8px;font:inherit;font-size:13px;font-weight:600;cursor:pointer;text-align:left;min-height:48px}
   nav.switcher button small{display:block;font-weight:400;color:var(--muted)}
   nav.switcher button[aria-pressed="true"]{background:var(--ink);color:#fff}
@@ -52,7 +52,157 @@
     nav.switcher button{flex:1 1 45%}
   }
 
-  /* 1 skeuomorphic ~2011 */
+
+  /* 1 early HTML ~1995 */
+  .era-html95{background:#c0c0c0;color:#000;border:2px outset #f4f4f4;
+    font-family:"Times New Roman",Times,serif}
+  .era-html95 .site{padding:22px 40px 26px}
+  .era-html95 .name{font-size:23px;text-align:center}
+  .era-html95 .eyebrow{font-size:16px;font-style:italic;text-transform:none;
+    letter-spacing:0;text-align:center;margin-top:4px}
+  .era-html95 hr.rule{border:0;height:0;margin:18px 0;
+    border-top:1px solid #7f7f7f;border-bottom:1px solid #fff}
+  .era-html95 h3{font-size:37px;letter-spacing:0;text-align:center;max-width:none;margin:6px auto 0}
+  .era-html95 .intro{font-size:17px;line-height:1.5;max-width:none}
+  .era-html95 .ctas{justify-content:center;gap:8px;font-size:17px;margin-top:16px;align-items:center}
+  .era-html95 .ctas a{color:#0000ee;text-decoration:underline;padding:2px;font-weight:400}
+  .era-html95 .ctas a.secondary{color:#551a8b}
+  .era-html95 .stat-list{margin:6px 0 0;padding-left:26px;font-size:17px;line-height:1.55}
+  .era-html95 .stat-list b{font-size:17px}
+  .era-html95 .projects{margin-top:6px}
+  .era-html95 .projects>h4{font-size:20px;letter-spacing:0;text-transform:none;margin:0 0 8px}
+  .era-html95 .cards{display:block}
+  .era-html95 .card{padding:0;margin-top:14px}
+  .era-html95 .card h5{font-size:18px;color:#0000ee;text-decoration:underline}
+  .era-html95 .card p{font-size:16px;line-height:1.5;margin-top:3px}
+  .era-html95 .best-viewed{text-align:center;font-size:14px;font-style:italic;margin:0}
+  @media(max-width:700px){.era-html95 .site{padding:20px}}
+
+  /* 2 table-layout portal ~2000 */
+  .era-portal{background:#d4d0c8;color:#111;border:2px outset #f4f1e8;
+    font-family:Verdana,Geneva,Tahoma,sans-serif}
+  .era-portal .site{padding:10px}
+  .era-portal .banner{background:#003399;color:#fff;border:2px outset #7d9bd1;
+    padding:10px 14px;display:flex;justify-content:space-between;align-items:baseline;gap:14px;flex-wrap:wrap}
+  .era-portal .banner .name{font-size:18px}
+  .era-portal .banner .eyebrow{margin:0;font-size:10px;color:#cfe0ff}
+  .era-portal .portal-grid{display:grid;grid-template-columns:176px 1fr;gap:10px;margin-top:10px}
+  .era-portal .boxhead{background:#003399;color:#fff;font-size:10px;font-weight:700;
+    letter-spacing:.08em;text-transform:uppercase;padding:5px 8px;border:1px outset #7d9bd1}
+  .era-portal .sidenav{background:#f1efe6;border:2px inset #fbfaf5;padding:8px}
+  .era-portal .sidenav .boxhead{margin:-8px -8px 8px}
+  .era-portal .sidenav .boxhead:not(:first-child){margin-top:14px}
+  .era-portal .sidenav a{display:block;color:#0000cc;text-decoration:underline;
+    font-size:11px;line-height:1.4;padding:5px 4px}
+  .era-portal .sidenav a::before{content:"\25B8  ";color:#cc0000;text-decoration:none}
+  .era-portal .maincol{background:#fff;border:2px inset #fbfaf5;padding:14px 16px 16px;min-width:0}
+  .era-portal h3{font-size:25px;letter-spacing:0;line-height:1.2;color:#003399;max-width:none;margin:2px 0 0}
+  .era-portal .intro{font-size:11.5px;line-height:1.65;max-width:none;margin-top:10px}
+  .era-portal .stats{grid-template-columns:1fr 1fr;gap:0;margin-top:16px;border:2px inset #e8e4d8}
+  .era-portal .stat{background:#f7f5ec;border:1px solid #c9c4b4;padding:9px 11px}
+  .era-portal .stat b{font-size:19px;color:#cc0000;letter-spacing:0}
+  .era-portal .stat span{font-size:10.5px;line-height:1.5;margin-top:3px}
+  .era-portal .projects{margin-top:18px}
+  .era-portal .projects>h4{margin:0}
+  .era-portal .cards{display:block;border:2px inset #e8e4d8}
+  .era-portal .card{padding:9px 11px;border-bottom:1px solid #c9c4b4}
+  .era-portal .card:nth-child(even){background:#eef2fa}
+  .era-portal .card:last-child{border-bottom:0}
+  .era-portal .card h5{font-size:12px;color:#003399;text-decoration:underline}
+  .era-portal .card p{font-size:11px;line-height:1.55;margin-top:3px}
+  @media(max-width:700px){
+    .era-portal .portal-grid{grid-template-columns:1fr}
+    .era-portal .stats{grid-template-columns:1fr 1fr}
+  }
+
+  /* 3 Web 2.0 gloss ~2005 */
+  .era-web2{border-radius:18px;padding:12px;color:#23404f;
+    font-family:"Trebuchet MS",Verdana,Arial,sans-serif;
+    background:repeating-linear-gradient(45deg,rgba(255,255,255,.07) 0 12px,transparent 12px 24px),
+      linear-gradient(#6db9f2,#cfeeff 55%,#a8dcf7)}
+  .era-web2 .site{position:relative;overflow:hidden;border-radius:14px;
+    background:linear-gradient(#ffffff,#eaf6ff);padding:26px 30px 30px;
+    box-shadow:0 6px 18px rgba(20,80,120,.35),inset 0 1px 0 #fff}
+  .era-web2 .site::before{content:"";position:absolute;inset:0 0 auto;height:130px;pointer-events:none;
+    background:linear-gradient(rgba(255,255,255,.85),rgba(255,255,255,0))}
+  .era-web2 .site>*{position:relative}
+  .era-web2 .name-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+  .era-web2 .name{font-size:20px;color:#17648f}
+  .era-web2 .beta{display:inline-block;transform:rotate(-6deg);color:#fff;font-size:11px;
+    font-weight:700;letter-spacing:.12em;padding:4px 12px;border-radius:999px;
+    background:linear-gradient(#ffb347,#f2760a 55%,#d95d00);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.8),0 2px 5px rgba(0,0,0,.3);text-shadow:0 -1px 0 rgba(0,0,0,.3)}
+  .era-web2 .eyebrow{display:inline-block;margin-top:16px;background:linear-gradient(#eaf9d8,#cdeeb0);
+    color:#4a7c0f;border:1px solid #a9d67e;border-radius:999px;padding:4px 14px;
+    font-size:11px;font-weight:700;box-shadow:inset 0 1px 0 #fff}
+  .era-web2 h3{color:#14506e;text-shadow:0 1px 0 #fff;margin-top:14px}
+  .era-web2 .intro{color:#3d5a68}
+  .era-web2 .ctas a{position:relative;overflow:hidden;border-radius:999px;color:#fff;
+    padding:13px 26px;text-shadow:0 -1px 0 rgba(0,0,0,.35);
+    background:linear-gradient(#b5e48c,#6fbf3f 50%,#4c9a24);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.85),0 4px 10px rgba(60,140,40,.45)}
+  .era-web2 .ctas a.secondary{background:linear-gradient(#9fd4f5,#4aa3df 50%,#2b7fc4);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.85),0 4px 10px rgba(40,110,180,.45)}
+  .era-web2 .ctas a::after{content:"";position:absolute;left:4%;right:4%;top:3px;height:46%;
+    border-radius:999px;background:linear-gradient(rgba(255,255,255,.75),rgba(255,255,255,.05));pointer-events:none}
+  .era-web2 .stat,.era-web2 .card{position:relative;overflow:hidden;border-radius:14px;
+    background:linear-gradient(#ffffff,#d9efff);border:1px solid #a9d2f2;padding:16px;
+    box-shadow:inset 0 1px 0 #fff,0 4px 10px rgba(40,110,180,.22)}
+  .era-web2 .stat::before,.era-web2 .card::before{content:"";position:absolute;left:0;right:0;top:0;height:44%;
+    background:linear-gradient(rgba(255,255,255,.8),rgba(255,255,255,0));pointer-events:none}
+  .era-web2 .stat>*,.era-web2 .card>*{position:relative}
+  .era-web2 .stat b{color:#cf5a00;text-shadow:0 1px 0 #fff}
+  .era-web2 .stat span,.era-web2 .card p{color:#4a6a78}
+  .era-web2 .projects>h4{color:#17648f}
+  .era-web2 .card h5{color:#17648f}
+  @media(max-width:700px){.era-web2 .site{padding:20px}}
+
+  /* 4 early mobile / skeuo transition ~2008 */
+  .era-mobile08{padding:30px 16px;color:#222;
+    font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;
+    background:repeating-linear-gradient(0deg,rgba(255,255,255,.03) 0 2px,transparent 2px 4px),
+      linear-gradient(#43484f,#17191c)}
+  .era-mobile08 .site{max-width:430px;margin:0 auto;padding:0 0 20px;border-radius:18px;overflow:hidden;
+    background:repeating-linear-gradient(90deg,#c3ccd6 0 3px,#ccd4de 3px 6px);
+    box-shadow:0 14px 34px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.6)}
+  .era-mobile08 .navbar{text-align:center;color:#fff;padding:13px 16px 11px;
+    background:linear-gradient(#bcc9d6,#7289a3 50%,#49637f 51%,#5d7d9e);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.7),0 1px 3px rgba(0,0,0,.4);
+    text-shadow:0 -1px 1px rgba(0,0,0,.55)}
+  .era-mobile08 .navbar .name{font-size:17px}
+  .era-mobile08 .navbar .eyebrow{margin:3px 0 0;font-size:11px;letter-spacing:.02em;
+    text-transform:none;color:#e8f0f8}
+  .era-mobile08 .pad{padding:18px 16px 0}
+  .era-mobile08 h3{font-size:31px;letter-spacing:-.01em;max-width:none;margin:0;
+    text-shadow:0 1px 0 rgba(255,255,255,.75)}
+  .era-mobile08 .intro{font-size:15px;line-height:1.55;margin-top:12px;color:#2e343a}
+  .era-mobile08 .ctas{display:block;margin-top:18px}
+  .era-mobile08 .ctas a{display:block;text-align:center;font-size:17px;padding:15px;
+    border-radius:10px;color:#fff;text-shadow:0 -1px 0 rgba(0,0,0,.4);
+    background:linear-gradient(#8fb8dd,#4a7fb5 50%,#2f639c 51%,#3d72ab);
+    border:1px solid #2b557f;box-shadow:inset 0 1px 0 rgba(255,255,255,.65),0 2px 4px rgba(0,0,0,.3)}
+  .era-mobile08 .ctas a.secondary{margin-top:10px;color:#222;text-shadow:0 1px 0 #fff;
+    background:linear-gradient(#ffffff,#e3e7ec 50%,#c9d1da 51%,#dbe1e8);border-color:#98a2ad}
+  .era-mobile08 .stats{display:block;margin-top:22px;background:#fff;border:1px solid #9aa5b1;
+    border-radius:12px;overflow:hidden;box-shadow:0 1px 2px rgba(0,0,0,.18)}
+  .era-mobile08 .stat{display:flex;align-items:center;gap:14px;padding:13px 15px;
+    border-bottom:1px solid #dde2e8}
+  .era-mobile08 .stat:last-child{border-bottom:0}
+  .era-mobile08 .stat b{font-size:20px;color:#2f639c;min-width:72px}
+  .era-mobile08 .stat span{font-size:13px;line-height:1.45;margin:0;color:#4a545e}
+  .era-mobile08 .projects{margin-top:24px}
+  .era-mobile08 .projects>h4{font-size:12px;color:#4c5865;margin:0 0 8px 4px;
+    text-shadow:0 1px 0 rgba(255,255,255,.8)}
+  .era-mobile08 .cards{display:block;background:#fff;border:1px solid #9aa5b1;
+    border-radius:12px;overflow:hidden;box-shadow:0 1px 2px rgba(0,0,0,.18)}
+  .era-mobile08 .card{position:relative;padding:14px 36px 14px 15px;border-bottom:1px solid #dde2e8}
+  .era-mobile08 .card:last-child{border-bottom:0}
+  .era-mobile08 .card::after{content:"\203A";position:absolute;right:15px;top:50%;
+    transform:translateY(-50%);color:#9aa3ad;font-size:26px;font-weight:700}
+  .era-mobile08 .card h5{font-size:16px}
+  .era-mobile08 .card p{font-size:13.5px;color:#5c6771;margin-top:4px}
+
+  /* 5 skeuomorphic ~2011 */
   .era-skeuo{background:linear-gradient(#7a5a3a,#5d422a);border-radius:14px;
     box-shadow:inset 0 1px 0 #a67c52,0 10px 24px rgba(0,0,0,.35);
     color:#2b1d10;font-family:Georgia,"Times New Roman",serif;padding:14px}
@@ -72,7 +222,7 @@
     box-shadow:inset 0 1px 0 #fff,0 1px 3px rgba(0,0,0,.25)}
   .era-skeuo .projects>h4{color:#7a5a2a}
 
-  /* 2 flat / Material ~2015 */
+  /* 6 flat / Material ~2015 */
   .era-flat{background:#eceff1;color:#263238;font-family:Roboto,"Helvetica Neue",Arial,sans-serif;border-radius:2px;overflow:hidden}
   .era-flat .site{padding:0 0 28px}
   .era-flat .appbar{background:#00897b;color:#fff;padding:16px 28px;box-shadow:0 2px 4px rgba(0,0,0,.3);
@@ -92,7 +242,7 @@
   .era-flat .projects>h4{color:#00897b}
   @media(max-width:700px){.era-flat .appbar,.era-flat .pad{padding-left:20px;padding-right:20px}}
 
-  /* 3 SaaS dark ~2021 Linear look */
+  /* 7 SaaS dark ~2021 Linear look */
   .era-saas{background:#08090a;color:#e6e6e6;border:1px solid #26282b;border-radius:16px;
     position:relative;overflow:hidden;font-family:Inter,"Helvetica Neue",Arial,sans-serif}
   .era-saas::before{content:"";position:absolute;inset:-40% -20% auto;height:60%;
@@ -109,7 +259,7 @@
   .era-saas .stat span,.era-saas .card p{color:#8a8f98}
   .era-saas .projects>h4{color:#8a8f98}
 
-  /* 4 undirected AI default (deliberate) */
+  /* 8 undirected AI default (deliberate) */
   .era-ai{background:linear-gradient(135deg,#4f46e5,#9333ea 55%,#ec4899);color:#1f2430;
     border-radius:24px;font-family:Inter,"Helvetica Neue",Arial,sans-serif;padding:10px}
   .era-ai .site{background:rgba(255,255,255,.95);border-radius:20px;text-align:center}
@@ -132,7 +282,7 @@
   .era-ai .stat span,.era-ai .card p{color:#6b7280}
   .era-ai .projects>h4{color:#7c3aed}
 
-  /* 5 over-correction ~2026 cream/serif/terracotta */
+  /* 9 over-correction ~2026 cream/serif/terracotta */
   .era-cream{background:#fbf9f5;color:#33302a;border:1px solid #e7ded2;border-radius:6px;
     font-family:Georgia,"Times New Roman",serif}
   .era-cream .name{font-weight:400;font-style:italic}
@@ -149,7 +299,7 @@
   .era-cream .card{border:1px solid #e7ded2;border-radius:6px;background:#fffdf9}
   .era-cream .projects>h4{font-family:ui-monospace,Menlo,monospace;color:#b0552f;font-size:11px;letter-spacing:.18em}
 
-  /* 6 directed — his current site style: paper/ink, blue, briefing cards, uppercase labels */
+  /* 10 directed — his current site style: paper/ink, blue, briefing cards, uppercase labels */
   .era-directed{background:#f7f7f5;color:#101418;border:1px solid #dededa;border-radius:4px;
     font-family:Geist,Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
   .era-directed .topbar{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;
@@ -177,10 +327,10 @@
 <body>
 <header>
   <div class="kicker">Example 4 · Site eras</div>
-  <h1>Same homepage, six ages.</h1>
+  <h1>Same homepage, ten ages.</h1>
   <p class="lede">One real homepage — hero, stats and projects, word for word —
-  rendered in the design language of six eras. The content never changes.
-  <b>Only the decisions do.</b> Era 4 adds the vacuous copy an undirected
+  rendered in the design language of ten eras. The content never changes.
+  <b>Only the decisions do.</b> Era 8 adds the vacuous copy an undirected
   model reaches for; the stats and projects stay identical, so the
   comparison stays honest.</p>
   <nav class="switcher" id="switcher" aria-label="Design era"></nav>
@@ -191,7 +341,7 @@
 </main>
 <footer>
   Locked content from the public homepage; statement and rules in
-  SAMPLE-STATEMENT.md in this folder. Era 4 is deliberately the undirected
+  SAMPLE-STATEMENT.md in this folder. Era 8 is deliberately the undirected
   default; every other era is a choice someone made.
 </footer>
 <script>
@@ -215,6 +365,26 @@ const DATA = {
   ctas:["See the work","Read the writing"]
 };
 const ERAS = [
+ {id:"html95",label:"Early HTML",years:"~1995 · document",
+  title:"A document, published.",
+  opt:"Optimised for: getting words to any machine on a slow connection. The author supplied markup and order; the reader's browser chose the type, the grey, and the blue.",
+  cost:"Costs: almost every tool of emphasis. Four scoped stats become four lines in a list, and the only hierarchy available is a bigger heading and a horizontal rule.",
+  tell:"Tell to notice: grey background, Times, blue underlined links — and a note telling you what screen to own."},
+ {id:"portal",label:"Portal tables",years:"~2000 · table layout",
+  title:"Everything, in tables.",
+  opt:"Optimised for: density and orientation. A permanent left nav, small Verdana and bevelled boxes fit a whole portal above the fold of an 800\u00d7600 screen.",
+  cost:"Costs: the person. Squeezed into portal chrome, a career reads like a department page — proof in a spreadsheet cell, projects in alternating rows.",
+  tell:"Tell to notice: the bevels. Every box pretends to be a raised plastic panel, because the screen had no other way to say 'separate'."},
+ {id:"web2",label:"Web 2.0 gloss",years:"~2005 · beta",
+  title:"Gloss meant new.",
+  opt:"Optimised for: signalling freshness. Rounded corners, sky gradients, pill buttons with a highlight, and a beta tag promised a product that was alive and improving.",
+  cost:"Costs: shine dates fastest. A beta badge on a person's credibility now reads as a warning, and the gloss flatters the stats instead of evidencing them.",
+  tell:"Tell to notice: the highlight strip on every button and card — light falling on surfaces that do not exist."},
+ {id:"mobile08",label:"Touch column",years:"~2008 · early mobile",
+  title:"The thumb arrives.",
+  opt:"Optimised for: one hand and a fingertip. One narrow column, grouped lists borrowed from the phone's own settings, and targets big enough to tap without aiming.",
+  cost:"Costs: comparison. Stats that sat side by side on desktop become rows to scroll past, and the whole proof has to queue in a single column.",
+  tell:"Tell to notice: inset white lists, chevrons, and a glossy nav bar copied from the operating system."},
  {id:"skeuo",label:"Texture",years:"~2011 · skeuomorphic",
   title:"Texture taught people touch.",
   opt:"Optimised for: learnability. Leather, paper and gloss told new touchscreen users what a page was and what could be pressed.",
@@ -237,7 +407,7 @@ const ERAS = [
   tell:"Tell to notice: ✨, the pill badge marking nothing, and 'Supercharge your product journey' where a claim should be."},
  {id:"cream",label:"Over-correction",years:"~2026 · cream/serif",
   title:"Fleeing purple, landing in cream.",
-  opt:"Optimised for: not looking like era 4. Warm paper, editorial serif, terracotta, monospace captions.",
+  opt:"Optimised for: not looking like era 8. Warm paper, editorial serif, terracotta, monospace captions.",
   cost:"Costs: it's already a template — the current default for people fleeing the last default. Calm type also softens numbers that should land as proof.",
   tell:"Tell to notice: the italic serif accent word and mono eyebrow — this year's sparkle."},
  {id:"directed",label:"Directed",years:"decisions made",
@@ -267,7 +437,60 @@ function setEra(id){ era=id;
   render();
 }
 function esc(s){return s.replace(/&/g,"&amp;").replace(/</g,"&lt;");}
+
+function earlySiteHTML(){
+  const cta = (cls)=>`<a${cls?` class="${cls}"`:""} href="#" onclick="return false">`;
+  if(era==="html95"){
+    return `<div class="site"><div class="name">${esc(DATA.name)}</div>`
+      + `<div class="eyebrow">${esc(DATA.eyebrow)}</div><hr class="rule">`
+      + `<h3>${esc(DATA.headline)}</h3><p class="intro">${esc(DATA.intro)}</p>`
+      + `<div class="ctas">[ ${cta("")}${esc(DATA.ctas[0])}</a> ]<span>|</span>`
+      + `[ ${cta("secondary")}${esc(DATA.ctas[1])}</a> ]</div><hr class="rule">`
+      + `<ul class="stat-list">${DATA.stats.map(s=>`<li><b>${esc(s[0])}</b> \u2014 ${esc(s[1])}</li>`).join("")}</ul>`
+      + `<hr class="rule"><div class="projects"><h4>Selected projects</h4><div class="cards">`
+      + DATA.projects.map(p=>`<article class="card"><h5>${esc(p[0])}</h5><p>${esc(p[1])}</p></article>`).join("")
+      + `</div></div><hr class="rule">`
+      + `<p class="best-viewed">Best viewed at 800 \u00d7 600 in a graphical browser.</p></div>`;
+  }
+  if(era==="portal"){
+    return `<div class="site"><div class="banner"><div class="name">${esc(DATA.name)}</div>`
+      + `<div class="eyebrow">${esc(DATA.eyebrow)}</div></div>`
+      + `<div class="portal-grid"><aside class="sidenav"><div class="boxhead">Navigation</div>`
+      + `${cta("")}${esc(DATA.ctas[0])}</a>${cta("secondary")}${esc(DATA.ctas[1])}</a>`
+      + `<div class="boxhead">On this page</div>`
+      + `<a href="#" onclick="return false">Overview</a>`
+      + `<a href="#" onclick="return false">Proof in numbers</a>`
+      + `<a href="#" onclick="return false">Selected projects</a></aside>`
+      + `<div class="maincol"><h3>${esc(DATA.headline)}</h3>`
+      + `<p class="intro">${esc(DATA.intro)}</p>`
+      + `<div class="stats">${DATA.stats.map(s=>`<div class="stat"><b>${esc(s[0])}</b><span>${esc(s[1])}</span></div>`).join("")}</div>`
+      + `<div class="projects"><h4 class="boxhead">Selected projects</h4><div class="cards">`
+      + DATA.projects.map(p=>`<article class="card"><h5>${esc(p[0])}</h5><p>${esc(p[1])}</p></article>`).join("")
+      + `</div></div></div></div></div>`;
+  }
+  if(era==="web2"){
+    return `<div class="site"><div class="name-row"><div class="name">${esc(DATA.name)}</div>`
+      + `<span class="beta">BETA</span></div>`
+      + `<div class="eyebrow">${esc(DATA.eyebrow)}</div>`
+      + `<h3>${esc(DATA.headline)}</h3><p class="intro">${esc(DATA.intro)}</p>`
+      + `<div class="ctas">${cta("")}${esc(DATA.ctas[0])}</a>${cta("secondary")}${esc(DATA.ctas[1])}</a></div>`
+      + `<div class="stats">${DATA.stats.map(s=>`<div class="stat"><b>${esc(s[0])}</b><span>${esc(s[1])}</span></div>`).join("")}</div>`
+      + `<div class="projects"><h4>Selected projects</h4><div class="cards">`
+      + DATA.projects.map(p=>`<article class="card"><h5>${esc(p[0])}</h5><p>${esc(p[1])}</p></article>`).join("")
+      + `</div></div></div>`;
+  }
+  // mobile08
+  return `<div class="site"><div class="navbar"><div class="name">${esc(DATA.name)}</div>`
+    + `<div class="eyebrow">${esc(DATA.eyebrow)}</div></div><div class="pad">`
+    + `<h3>${esc(DATA.headline)}</h3><p class="intro">${esc(DATA.intro)}</p>`
+    + `<div class="ctas">${cta("")}${esc(DATA.ctas[0])}</a>${cta("secondary")}${esc(DATA.ctas[1])}</a></div>`
+    + `<div class="stats">${DATA.stats.map(s=>`<div class="stat"><b>${esc(s[0])}</b><span>${esc(s[1])}</span></div>`).join("")}</div>`
+    + `<div class="projects"><h4>Selected projects</h4><div class="cards">`
+    + DATA.projects.map(p=>`<article class="card"><h5>${esc(p[0])}</h5><p>${esc(p[1])}</p></article>`).join("")
+    + `</div></div></div></div>`;
+}
 function siteHTML(){
+  if(["html95","portal","web2","mobile08"].includes(era)) return earlySiteHTML();
   const ai=era==="ai", cream=era==="cream", flat=era==="flat", dir=era==="directed";
   const headline = ai
     ? 'Builder, experimenter, <span class="grad">product leader.</span>'
